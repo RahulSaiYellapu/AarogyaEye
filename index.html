@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AarogyaEye — AI Diabetic Retinopathy Screening</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --green: #1D9E75;
+  --green-light: #E1F5EE;
+  --green-dark: #0F6E56;
+  --amber: #EF9F27;
+  --amber-light: #FAEEDA;
+  --red: #E24B4A;
+  --red-light: #FCEBEB;
+  --blue: #378ADD;
+  --blue-light: #E6F1FB;
+  --purple: #7F77DD;
+  --purple-light: #EEEDFE;
+  --bg: #F7F8FA;
+  --bg2: #FFFFFF;
+  --border: rgba(0,0,0,0.08);
+  --text: #1a1a2e;
+  --text2: #5a6478;
+  --text3: #9aa0ad;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+
+/* ── APP SHELL ── */
+.app { display: flex; flex-direction: column; min-height: 100vh; max-width: 1100px; margin: 0 auto; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 58px; position: sticky; top: 0; z-index: 100;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 36px; height: 36px; background: var(--green);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 17px;
+}
+.logo-name { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); }
+.logo-tag { font-size: 11px; color: var(--text2); margin-top: -2px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.lang-toggle { display: flex; border-radius: var(--radius-sm); border: 1px solid var(--border); overflow: hidden; }
+.lang-btn { padding: 4px 12px; font-size: 12px; cursor: pointer; background: transparent; border: none; color: var(--text2); font-family: 'DM Sans', sans-serif; }
+.lang-btn.active { background: var(--green); color: #fff; }
+.badge-offline { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: var(--green-light); color: var(--green-dark); font-weight: 500; }
+
+/* ── NAV (desktop sidebar + mobile bottom) ── */
+.layout { display: flex; flex: 1; }
+.sidebar {
+  width: 210px; flex-shrink: 0;
+  background: var(--bg2); border-right: 1px solid var(--border);
+  padding: 16px 10px; display: flex; flex-direction: column;
+  position: sticky; top: 58px; height: calc(100vh - 58px);
+}
+.nav-section-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 0 8px; margin: 14px 0 5px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 13px;
+  color: var(--text2); border: none; background: transparent; width: 100%; text-align: left;
+  transition: all 0.15s;
+}
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--green-light); color: var(--green-dark); font-weight: 500; }
+.nav-item i { font-size: 15px; width: 18px; text-align: center; }
+.sidebar-footer { margin-top: auto; padding: 10px 8px; border-top: 1px solid var(--border); }
+.user-row { display: flex; align-items: center; gap: 8px; }
+.user-av { width: 30px; height: 30px; border-radius: 50%; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--green-dark); }
+.user-name { font-size: 12px; font-weight: 500; color: var(--text); }
+.user-sub { font-size: 10px; color: var(--text3); }
+
+/* ── MAIN ── */
+.main { flex: 1; padding: 20px; overflow-y: auto; }
+.screen { display: none; }
+.screen.active { display: block; }
+.page-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.page-sub { font-size: 13px; color: var(--text2); margin-bottom: 18px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+.card-title i { color: var(--green); font-size: 14px; }
+
+/* ── STAT GRID ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+.stat-value { font-size: 24px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; color: var(--text); }
+.stat-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+/* ── GRIDS ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+
+/* ── BADGES ── */
+.badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+.badge-green { background: var(--green-light); color: var(--green-dark); }
+.badge-blue { background: var(--blue-light); color: #185FA5; }
+.badge-amber { background: var(--amber-light); color: #854F0B; }
+.badge-red { background: var(--red-light); color: #A32D2D; }
+.badge-purple { background: var(--purple-light); color: #26215C; }
+
+/* ── HISTORY ROW ── */
+.history-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.history-row:last-child { border-bottom: none; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.h-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.h-meta { font-size: 11px; color: var(--text2); }
+
+/* ── RETINA PREVIEW ── */
+.retina-wrap { width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); background: #0a0500; position: relative; overflow: hidden; margin-bottom: 10px; }
+.retina-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.heatmap-layer {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  opacity: 0; transition: opacity 0.5s;
+  background: radial-gradient(ellipse at 55% 48%, rgba(255,80,0,0.68) 0%, rgba(255,160,0,0.38) 22%, rgba(255,220,0,0.14) 42%, transparent 62%),
+              radial-gradient(ellipse at 35% 62%, rgba(255,60,0,0.42) 0%, rgba(255,120,0,0.16) 20%, transparent 38%);
+}
+.heatmap-layer.on { opacity: 1; }
+.img-caption { position: absolute; bottom: 8px; left: 8px; font-size: 10px; color: rgba(255,255,255,0.75); background: rgba(0,0,0,0.55); padding: 2px 7px; border-radius: 4px; }
+
+/* ── FORM ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-group label { font-size: 11px; color: var(--text2); display: block; margin-bottom: 4px; font-weight: 500; }
+.form-group input, .form-group select {
+  width: 100%; font-size: 13px; padding: 8px 11px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif;
+  transition: border-color 0.15s;
+}
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--green); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; cursor: pointer; border: none;
+  transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--green); color: #fff; }
+.btn-primary:hover { background: var(--green-dark); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { background: var(--bg); }
+.btn-block { width: 100%; justify-content: center; margin-bottom: 8px; }
+.btn-sm { padding: 6px 13px; font-size: 12px; }
+
+/* ── BARS ── */
+.bar-wrap { margin-bottom: 9px; }
+.bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--text2); }
+.bar-label span:last-child { font-weight: 600; color: var(--text); }
+.bar-track { height: 6px; border-radius: 3px; background: var(--bg); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 0.7s ease; }
+
+/* ── VERDICT ── */
+.verdict-box { border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 12px; }
+.verdict-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+.v-moderate { background: var(--amber-light); }
+.v-moderate .verdict-icon { background: var(--amber); color: #fff; }
+.verdict-title { font-size: 14px; font-weight: 600; color: var(--text); font-family: 'Space Grotesk', sans-serif; }
+.verdict-desc { font-size: 12px; color: var(--text2); margin-top: 4px; line-height: 1.6; }
+.referral-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 10px; border-radius: 20px; margin-top: 7px; font-weight: 500; background: var(--red-light); color: #A32D2D; }
+
+/* ── CONFIDENCE RING ── */
+.conf-row { display: flex; align-items: center; gap: 16px; }
+.conf-ring { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
+.conf-ring svg { transform: rotate(-90deg); }
+.ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: var(--text); font-family: 'Space Grotesk', sans-serif; }
+.ring-sub { font-size: 9px; color: var(--text3); font-weight: 400; font-family: 'DM Sans', sans-serif; }
+.info-rows div { font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+.info-rows span { color: var(--text); font-weight: 500; }
+
+/* ── STEPS ── */
+.step-row { display: flex; align-items: flex-start; gap: 11px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.step-row:last-child { border-bottom: none; }
+.step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text2); flex-shrink: 0; border: 1px solid var(--border); }
+.step-num.done { background: var(--green); color: #fff; border-color: var(--green); }
+.step-num.active { background: var(--amber-light); color: #854F0B; border: 1.5px solid var(--amber); }
+.step-title { font-size: 13px; font-weight: 500; color: var(--text); }
+.step-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+/* ── TOGGLE ── */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label { font-size: 13px; font-weight: 500; color: var(--text); }
+.toggle-sub { font-size: 11px; color: var(--text2); }
+.toggle { width: 36px; height: 20px; border-radius: 10px; background: var(--border); position: relative; cursor: pointer; transition: background 0.2s; border: none; flex-shrink: 0; }
+.toggle.on { background: var(--green); }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: white; transition: transform 0.2s; }
+.toggle.on::after { transform: translateX(16px); }
+
+/* ── HM BUTTON ── */
+.hm-btn { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; margin-bottom: 10px; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+.hm-btn.on { background: var(--green-light); color: var(--green-dark); border-color: var(--green); }
+
+/* ── SPINNER ── */
+.spinner { display: none; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.65s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── MOBILE BOTTOM NAV ── */
+.bottom-nav { display: none; background: var(--bg2); border-top: 1px solid var(--border); position: sticky; bottom: 0; z-index: 100; }
+.bnav { display: flex; }
+.bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px; cursor: pointer; border: none; background: transparent; color: var(--text3); font-size: 10px; font-family: 'DM Sans', sans-serif; transition: color 0.15s; }
+.bnav-item i { font-size: 19px; }
+.bnav-item.active { color: var(--green); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .bottom-nav { display: block; }
+  .main { padding: 14px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two-col { grid-template-columns: 1fr; }
+  .three-col { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .topbar { padding: 0 14px; }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .stat-value { font-size: 20px; }
+}
+
+/* ── HERO SECTION ── */
+.hero {
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 60%, #5DCAA5 100%);
+  border-radius: var(--radius); padding: 28px 24px; margin-bottom: 14px; color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.hero-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.hero-sub { font-size: 13px; opacity: 0.85; line-height: 1.6; max-width: 480px; }
+.hero-badges { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.hero-badge { font-size: 11px; padding: 4px 11px; border-radius: 20px; background: rgba(255,255,255,0.2); color: #fff; font-weight: 500; }
+.hero-stat { text-align: center; background: rgba(255,255,255,0.15); border-radius: var(--radius-sm); padding: 14px 20px; }
+.hero-stat-val { font-size: 28px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+.hero-stat-label { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-eye"></i></div>
+      <div>
+        <div class="logo-name">AarogyaEye</div>
+        <div class="logo-tag">AI Eye Screening System</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
+        <button class="lang-btn" onclick="setLang('hi',this)">हि</button>
+      </div>
+      <span class="badge-offline"><i class="fa-solid fa-wifi"></i> Offline ready</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- SIDEBAR (desktop) -->
+    <div class="sidebar">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" onclick="go('dashboard')"><i class="fa-solid fa-gauge"></i> Dashboard</button>
+      <button class="nav-item" onclick="go('scan')"><i class="fa-solid fa-camera-retro"></i> New scan</button>
+      <button class="nav-item" onclick="go('results')"><i class="fa-solid fa-chart-bar"></i> Results</button>
+      <button class="nav-item" onclick="go('history')"><i class="fa-solid fa-clock-rotate-left"></i> Scan history</button>
+      <div class="nav-section-label">App</div>
+      <button class="nav-item" onclick="go('settings')"><i class="fa-solid fa-sliders"></i> Settings</button>
+      <div class="sidebar-footer">
+        <div class="user-row">
+          <div class="user-av">DR</div>
+          <div><div class="user-name">Dr. Rao</div><div class="user-sub">AIIMS Hyderabad</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div id="s-dashboard" class="screen active">
+        <div class="hero">
+          <div>
+            <div class="hero-title">AarogyaEye — DR Screening</div>
+            <div class="hero-sub">AI-powered Diabetic Retinopathy detection using EfficientNet-B4 with Grad-CAM++ explainability. Fully offline, on-device inference in under 280ms.</div>
+            <div class="hero-badges">
+              <span class="hero-badge"><i class="fa-solid fa-brain"></i> EfficientNet-B4</span>
+              <span class="hero-badge"><i class="fa-solid fa-fire"></i> Grad-CAM++</span>
+              <span class="hero-badge"><i class="fa-solid fa-mobile"></i> TF Lite INT8</span>
+              <span class="hero-badge"><i class="fa-solid fa-language"></i> Hindi + English</span>
+            </div>
+          </div>
+          <div class="hero-stat" style="flex-shrink:0;">
+            <div class="hero-stat-val">91%</div>
+            <div class="hero-stat-label">Avg confidence</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total scans</div><div class="stat-value">248</div><div class="stat-sub">+12 this week</div></div>
+          <div class="stat-card"><div class="stat-label">DR detected</div><div class="stat-value" style="color:var(--red);">63</div><div class="stat-sub">25.4% positive rate</div></div>
+          <div class="stat-card"><div class="stat-label">Referrals sent</div><div class="stat-value" style="color:var(--blue);">31</div><div class="stat-sub">Specialist review</div></div>
+          <div class="stat-card"><div class="stat-label">QWK Score</div><div class="stat-value" style="color:var(--green);">0.847</div><div class="stat-sub">APTOS validation</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-chart-pie"></i> DR grade distribution</div>
+            <div style="height:160px;"><canvas id="pieChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-chart-line"></i> Weekly scan trend</div>
+            <div style="height:160px;"><canvas id="lineChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-users"></i> Recent scans</div>
+          <div class="history-row"><div class="avatar" style="background:var(--green-light);color:var(--green-dark);">PK</div><div style="flex:1;"><div class="h-name">Priya Kumari</div><div class="h-meta">Female · 52 yrs · HbA1c 8.2</div></div><span class="badge badge-amber">Moderate DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:var(--blue-light);color:#185FA5;">RS</div><div style="flex:1;"><div class="h-name">Rajan Sharma</div><div class="h-meta">Male · 61 yrs · HbA1c 7.6</div></div><span class="badge badge-green">No DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:var(--red-light);color:#A32D2D;">AM</div><div style="flex:1;"><div class="h-name">Anita Mehta</div><div class="h-meta">Female · 58 yrs · HbA1c 9.1</div></div><span class="badge badge-red">Severe DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:#EAF3DE;color:#27500A;">VT</div><div style="flex:1;"><div class="h-name">Venkat Rao T.</div><div class="h-meta">Male · 44 yrs · HbA1c 6.8</div></div><span class="badge badge-blue">Mild DR</span></div>
+        </div>
+      </div>
+
+      <!-- SCAN -->
+      <div id="s-scan" class="screen">
+        <div class="page-title">New scan</div>
+        <div class="page-sub">Capture or load a fundus image and enter patient details to run AI analysis</div>
+        <div class="three-col">
+          <div>
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-camera"></i> Retinal image</div>
+              <div class="retina-wrap">
+                <canvas class="retina-canvas" id="rc1" width="500" height="500"></canvas>
+                <div class="heatmap-layer" id="hm1"></div>
+                <div class="img-caption" id="imgCap">No image loaded</div>
+              </div>
+              <button class="hm-btn" id="hmBtn" onclick="toggleHM()" style="display:none;"><i class="fa-solid fa-fire"></i> Show Grad-CAM heatmap</button>
+              <button class="btn btn-outline btn-block" onclick="loadSample()"><i class="fa-solid fa-image"></i> Load sample image</button>
+            </div>
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-user"></i> Patient details</div>
+              <div class="form-row">
+                <div class="form-group"><label>Patient name</label><input id="pName" type="text" value="Priya Kumari"></div>
+                <div class="form-group"><label>Age</label><input id="pAge" type="number" value="52" min="1" max="120"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Gender</label><select id="pGender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+                <div class="form-group"><label>Diabetes duration (yrs)</label><input id="pDiab" type="number" value="9" min="0"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>HbA1c (%)</label><input id="pHba" type="number" step="0.1" value="8.2" min="4" max="20"></div>
+                <div class="form-group"><label>Eye</label><select id="pEye"><option>Right eye (OD)</option><option>Left eye (OS)</option></select></div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" id="analyzeBtn" onclick="runAnalysis()">
+              <span id="btnTxt"><i class="fa-solid fa-brain"></i> Analyse retinal image</span>
+              <span class="spinner" id="spin1"></span>
+            </button>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-list-check"></i> Scan steps</div>
+              <div class="step-row"><div class="step-num done"><i class="fa-solid fa-check"></i></div><div><div class="step-title">Patient details</div><div class="step-sub">All fields filled</div></div></div>
+              <div class="step-row"><div class="step-num active" id="st2">2</div><div><div class="step-title">Capture image</div><div class="step-sub">Load fundus photo</div></div></div>
+              <div class="step-row"><div class="step-num" id="st3">3</div><div><div class="step-title">AI analysis</div><div class="step-sub">EfficientNet-B4</div></div></div>
+              <div class="step-row"><div class="step-num" id="st4">4</div><div><div class="step-title">View results</div><div class="step-sub">Grade + heatmap</div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-microchip"></i> Model info</div>
+              <div style="font-size:12px;color:var(--text2);line-height:1.8;">
+                <div><b style="color:var(--text);">Architecture:</b> EfficientNet-B4</div>
+                <div><b style="color:var(--text);">Training data:</b> APTOS 2019 + IDRiD</div>
+                <div><b style="color:var(--text);">Classes:</b> 5 (No DR → Proliferative)</div>
+                <div><b style="color:var(--text);">Inference time:</b> &lt;280ms</div>
+                <div><b style="color:var(--text);">XAI method:</b> Grad-CAM++</div>
+                <div><b style="color:var(--text);">Deployment:</b> TF Lite INT8</div>
+                <div><b style="color:var(--text);">Model size:</b> 18.4 MB (quantized)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="s-results" class="screen">
+        <div class="page-title">Results</div>
+        <div class="page-sub">AI diagnosis with Grad-CAM++ explainability</div>
+        <div id="noRes" style="text-align:center;padding:50px 20px;color:var(--text2);">
+          <i class="fa-solid fa-eye-slash" style="font-size:40px;display:block;margin-bottom:12px;color:var(--text3);"></i>
+          <div style="font-size:14px;margin-bottom:12px;">Run a scan first to see results here</div>
+          <button class="btn btn-outline btn-sm" onclick="go('scan')"><i class="fa-solid fa-plus"></i> Go to new scan</button>
+        </div>
+        <div id="resContent" style="display:none;">
+          <div class="verdict-box v-moderate">
+            <div class="verdict-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div>
+              <div class="verdict-title">Moderate Diabetic Retinopathy</div>
+              <div class="verdict-desc">Microaneurysms, haemorrhages and hard exudates detected. Lesions identified in the posterior pole region. Requires ophthalmologist review within 1 month.</div>
+              <div class="referral-chip"><i class="fa-solid fa-stethoscope"></i> Specialist referral recommended</div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div>
+              <div class="card">
+                <div class="card-title"><i class="fa-solid fa-eye"></i> Analysed image — Grad-CAM++ overlay</div>
+                <div class="retina-wrap">
+                  <canvas class="retina-canvas" id="rc2" width="500" height="500"></canvas>
+                  <div class="heatmap-layer on"></div>
+                  <div class="img-caption">Grad-CAM++ · Red = high lesion probability</div>
+                </div>
+                <div style="font-size:11px;color:var(--text2);margin-top:6px;">Red/orange zones indicate regions most influencing the diagnosis</div>
+              </div>
+              <div class="card">
+                <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Grade probabilities</div>
+                <div id="gradeBars"></div>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-title"><i class="fa-solid fa-circle-info"></i> Patient summary</div>
+                <div class="conf-row" style="margin-bottom:14px;">
+                  <div class="conf-ring">
+                    <svg viewBox="0 0 72 72" width="72" height="72">
+                      <circle cx="36" cy="36" r="29" fill="none" stroke="#f0f0f0" stroke-width="8"/>
+                      <circle cx="36" cy="36" r="29" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="182" stroke-dashoffset="27"/>
+                    </svg>
+                    <div class="ring-label">85%<span class="ring-sub">Conf.</span></div>
+                  </div>
+                  <div class="info-rows">
+                    <div><span>Patient:</span> <span id="rName">—</span></div>
+                    <div><span>Age:</span> <span id="rAge">—</span> · <span id="rGender">—</span></div>
+                    <div><span>HbA1c:</span> <span id="rHba">—</span>%</div>
+                    <div><span>Eye:</span> <span id="rEye">—</span></div>
+                    <div><span>Inference:</span> 274ms</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Clinical recommendation</div>
+                <div style="font-size:12px;color:var(--text2);line-height:1.8;">
+                  <div>• Refer to ophthalmologist within <b style="color:var(--text);">1 month</b></div>
+                  <div>• Optimise glycaemic control (target HbA1c &lt;7%)</div>
+                  <div>• Monitor blood pressure</div>
+                  <div>• Schedule follow-up in <b style="color:var(--text);">3–6 months</b></div>
+                  <div>• Consider fundus fluorescein angiography</div>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-block btn-sm" onclick="genReport()"><i class="fa-solid fa-file-pdf"></i> Generate PDF report</button>
+              <button class="btn btn-outline btn-block btn-sm" onclick="go('scan')"><i class="fa-solid fa-plus"></i> New scan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div id="s-history" class="screen">
+        <div class="page-title">Scan history</div>
+        <div class="page-sub">All previous patient scans and results</div>
+        <div class="card">
+          <div style="display:flex;gap:10px;margin-bottom:14px;">
+            <input type="text" placeholder="Search patient..." style="flex:1;font-size:13px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;">
+            <select style="font-size:13px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;">
+              <option>All grades</option><option>No DR</option><option>Mild</option><option>Moderate</option><option>Severe</option><option>Proliferative</option>
+            </select>
+          </div>
+          <div class="history-row"><div class="avatar" style="background:var(--green-light);color:var(--green-dark);">PK</div><div style="flex:1;"><div class="h-name">Priya Kumari</div><div class="h-meta">09 May 2026 · OD · HbA1c 8.2</div></div><span class="badge badge-amber">Moderate DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:var(--red-light);color:#A32D2D;">AM</div><div style="flex:1;"><div class="h-name">Anita Mehta</div><div class="h-meta">08 May 2026 · OS · HbA1c 9.1</div></div><span class="badge badge-red">Severe DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:var(--blue-light);color:#185FA5;">RS</div><div style="flex:1;"><div class="h-name">Rajan Sharma</div><div class="h-meta">07 May 2026 · OD · HbA1c 7.6</div></div><span class="badge badge-green">No DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:#EAF3DE;color:#27500A;">VT</div><div style="flex:1;"><div class="h-name">Venkat Rao T.</div><div class="h-meta">06 May 2026 · OD · HbA1c 6.8</div></div><span class="badge badge-blue">Mild DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:var(--amber-light);color:#633806;">SB</div><div style="flex:1;"><div class="h-name">Sunita Bai</div><div class="h-meta">05 May 2026 · OS · HbA1c 7.1</div></div><span class="badge badge-amber">Moderate DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:var(--purple-light);color:#26215C;">NK</div><div style="flex:1;"><div class="h-name">Naresh Kumar</div><div class="h-meta">04 May 2026 · OD · HbA1c 10.2</div></div><span class="badge badge-purple">Proliferative DR</span></div>
+          <div class="history-row"><div class="avatar" style="background:var(--green-light);color:var(--green-dark);">LP</div><div style="flex:1;"><div class="h-name">Lakshmi Patel</div><div class="h-meta">03 May 2026 · OS · HbA1c 6.4</div></div><span class="badge badge-green">No DR</span></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="s-settings" class="screen">
+        <div class="page-title">Settings</div>
+        <div class="page-sub">Configure model and application preferences</div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-brain"></i> AI model settings</div>
+            <div class="toggle-row"><div><div class="toggle-label">Multimodal fusion</div><div class="toggle-sub">Include patient metadata in inference</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="toggle-row"><div><div class="toggle-label">Grad-CAM++ overlay</div><div class="toggle-sub">Show heatmap on results</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="toggle-row"><div><div class="toggle-label">Auto-referral alerts</div><div class="toggle-sub">Flag Severe/PDR cases automatically</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="toggle-row"><div><div class="toggle-label">Confidence threshold</div><div class="toggle-sub">Warn if model confidence &lt;70%</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-mobile-screen"></i> App settings</div>
+            <div class="toggle-row"><div><div class="toggle-label">Offline mode</div><div class="toggle-sub">All processing fully on-device</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="toggle-row"><div><div class="toggle-label">Hindi language</div><div class="toggle-sub">Report output in Hindi</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+            <div class="toggle-row"><div><div class="toggle-label">PDF auto-save</div><div class="toggle-sub">Save report after each scan</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="toggle-row"><div><div class="toggle-label">Anemia module</div><div class="toggle-sub">Enable conjunctiva screening</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-database"></i> Model details</div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Architecture</div><div style="font-size:15px;font-weight:700;color:var(--text);font-family:'Space Grotesk',sans-serif;">EfficientNet-B4</div><div class="stat-sub">TF Lite INT8</div></div>
+            <div class="stat-card"><div class="stat-label">Model size</div><div style="font-size:15px;font-weight:700;color:var(--text);font-family:'Space Grotesk',sans-serif;">18.4 MB</div><div class="stat-sub">Quantized</div></div>
+            <div class="stat-card"><div class="stat-label">QWK score</div><div style="font-size:15px;font-weight:700;color:var(--green);font-family:'Space Grotesk',sans-serif;">0.847</div><div class="stat-sub">APTOS validation</div></div>
+            <div class="stat-card"><div class="stat-label">Inference time</div><div style="font-size:15px;font-weight:700;color:var(--text);font-family:'Space Grotesk',sans-serif;">&lt;280ms</div><div class="stat-sub">Mid-range device</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /layout -->
+
+  <!-- BOTTOM NAV (mobile) -->
+  <div class="bottom-nav">
+    <div class="bnav">
+      <button class="bnav-item active" id="bn-dashboard" onclick="go('dashboard')"><i class="fa-solid fa-gauge"></i>Home</button>
+      <button class="bnav-item" id="bn-scan" onclick="go('scan')"><i class="fa-solid fa-camera-retro"></i>Scan</button>
+      <button class="bnav-item" id="bn-results" onclick="go('results')"><i class="fa-solid fa-chart-bar"></i>Results</button>
+      <button class="bnav-item" id="bn-history" onclick="go('history')"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
+      <button class="bnav-item" id="bn-settings" onclick="go('settings')"><i class="fa-solid fa-sliders"></i>Settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let hmVisible=false, imgLoaded=false;
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  const bn=document.getElementById('bn-'+id);
+  if(bn) bn.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.textContent.toLowerCase().includes(id.replace('-',' ').split(' ')[0])) n.classList.add('active');
+  });
+  window.scrollTo(0,0);
+}
+
+function setLang(lang,el){
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function drawRetina(id, lesions){
+  const c=document.getElementById(id); if(!c)return;
+  const ctx=c.getContext('2d'), w=c.width, h=c.height;
+  ctx.clearRect(0,0,w,h);
+  const g=ctx.createRadialGradient(w*0.42,h*0.5,0,w*0.5,h*0.5,w*0.48);
+  g.addColorStop(0,'#3a1a00'); g.addColorStop(0.4,'#1a0800'); g.addColorStop(1,'#080400');
+  ctx.beginPath(); ctx.arc(w/2,h/2,w*0.47,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+  ctx.beginPath(); ctx.arc(w*0.37,h*0.5,w*0.07,0,Math.PI*2); ctx.fillStyle='#ff9944'; ctx.fill();
+  ctx.strokeStyle='rgba(200,100,50,0.3)'; ctx.lineWidth=2.5;
+  [[w*0.37,h*0.5,w*0.72,h*0.38],[w*0.37,h*0.5,w*0.68,h*0.62],[w*0.37,h*0.5,w*0.18,h*0.4],[w*0.37,h*0.5,w*0.2,h*0.62]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});
+  if(lesions){
+    ctx.fillStyle='rgba(255,50,50,0.78)';
+    [[w*0.62,h*0.42,6],[w*0.7,h*0.52,5],[w*0.55,h*0.62,6],[w*0.68,h*0.65,5],[w*0.5,h*0.42,5]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle='rgba(255,220,100,0.52)';
+    [[w*0.6,h*0.48,9],[w*0.65,h*0.6,7],[w*0.52,h*0.56,10]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();});
+  }
+}
+
+function loadSample(){
+  imgLoaded=true;
+  drawRetina('rc1',true);
+  document.getElementById('imgCap').textContent='Right eye (OD) — sample fundus image';
+  document.getElementById('st2').className='step-num done';
+  document.getElementById('st2').innerHTML='<i class="fa-solid fa-check"></i>';
+  document.getElementById('st3').className='step-num active';
+  document.getElementById('hmBtn').style.display='flex';
+}
+
+function toggleHM(){
+  hmVisible=!hmVisible;
+  document.getElementById('hm1').className='heatmap-layer'+(hmVisible?' on':'');
+  const b=document.getElementById('hmBtn');
+  b.innerHTML=hmVisible?'<i class="fa-solid fa-fire-flame-simple"></i> Hide Grad-CAM heatmap':'<i class="fa-solid fa-fire"></i> Show Grad-CAM heatmap';
+  b.className='hm-btn'+(hmVisible?' on':'');
+}
+
+function runAnalysis(){
+  if(!imgLoaded) loadSample();
+  const btn=document.getElementById('analyzeBtn');
+  btn.disabled=true;
+  document.getElementById('btnTxt').style.display='none';
+  document.getElementById('spin1').style.display='inline-block';
+  document.getElementById('st3').className='step-num active';
+  setTimeout(()=>{
+    btn.disabled=false;
+    document.getElementById('btnTxt').style.display='';
+    document.getElementById('spin1').style.display='none';
+    document.getElementById('st3').className='step-num done';
+    document.getElementById('st3').innerHTML='<i class="fa-solid fa-check"></i>';
+    document.getElementById('st4').className='step-num done';
+    document.getElementById('st4').innerHTML='<i class="fa-solid fa-check"></i>';
+    document.getElementById('rName').textContent=document.getElementById('pName').value||'—';
+    document.getElementById('rAge').textContent=document.getElementById('pAge').value||'—';
+    document.getElementById('rGender').textContent=document.getElementById('pGender').value;
+    document.getElementById('rHba').textContent=document.getElementById('pHba').value||'—';
+    document.getElementById('rEye').textContent=document.getElementById('pEye').value;
+    renderBars(); drawRetina('rc2',true);
+    document.getElementById('noRes').style.display='none';
+    document.getElementById('resContent').style.display='block';
+    go('results');
+  },1800);
+}
+
+function renderBars(){
+  const grades=[{l:'No DR',p:4,c:'#1D9E75'},{l:'Mild DR',p:9,c:'#378ADD'},{l:'Moderate DR',p:85,c:'#EF9F27'},{l:'Severe DR',p:2,c:'#E24B4A'},{l:'Proliferative DR',p:0,c:'#7F77DD'}];
+  document.getElementById('gradeBars').innerHTML=grades.map(g=>`<div class="bar-wrap"><div class="bar-label"><span>${g.l}</span><span>${g.p}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${g.p}%;background:${g.c};"></div></div></div>`).join('');
+}
+
+function genReport(){
+  alert('PDF report generated!\n\nPatient: '+document.getElementById('rName').textContent+'\nDiagnosis: Moderate Diabetic Retinopathy\nConfidence: 85%\nRecommendation: Specialist referral within 1 month\n\n[In the full Flutter app, this saves a bilingual PDF to device storage]');
+}
+
+setTimeout(()=>{
+  const p=document.getElementById('pieChart');
+  if(p) new Chart(p,{type:'doughnut',data:{labels:['No DR','Mild','Moderate','Severe','Proliferative'],datasets:[{data:[112,41,57,24,14],backgroundColor:['#1D9E75','#378ADD','#EF9F27','#E24B4A','#7F77DD'],borderWidth:0}]},options:{plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}},cutout:'62%',responsive:true,maintainAspectRatio:false}});
+  const l=document.getElementById('lineChart');
+  if(l) new Chart(l,{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Scans',data:[28,35,22,41,38,29,44],borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',tension:0.4,fill:true,pointRadius:3,pointBackgroundColor:'#1D9E75'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.04)'}}},responsive:true,maintainAspectRatio:false}});
+},400);
+</script>
+</body>
+</html>
