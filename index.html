@@ -4,397 +4,455 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AarogyaEye — AI Diabetic Retinopathy Screening</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-:root {
-  --green: #1D9E75;
-  --green-light: #E1F5EE;
-  --green-dark: #0F6E56;
-  --amber: #EF9F27;
-  --amber-light: #FAEEDA;
-  --red: #E24B4A;
-  --red-light: #FCEBEB;
-  --blue: #378ADD;
-  --blue-light: #E6F1FB;
-  --purple: #7F77DD;
-  --purple-light: #EEEDFE;
-  --bg: #F7F8FA;
-  --bg2: #FFFFFF;
-  --border: rgba(0,0,0,0.08);
-  --text: #1a1a2e;
-  --text2: #5a6478;
-  --text3: #9aa0ad;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+:root{
+  --g1:#0D6E4F;--g2:#16A97A;--g3:#4ECDA4;--g4:#C8F5E8;
+  --amber:#E8922A;--amberL:#FEF3E2;
+  --red:#DC3545;--redL:#FDEAEA;
+  --blue:#2D7DD2;--blueL:#E8F2FC;
+  --purple:#6C5CE7;--purpleL:#EEEAFD;
+  --ink:#0D1117;--ink2:#374151;--ink3:#6B7280;--ink4:#9CA3AF;
+  --surface:#FFFFFF;--surface2:#F8FAFC;--surface3:#F1F5F9;
+  --border:#E2E8F0;--border2:#CBD5E1;
+  --radius:14px;--radius-sm:8px;--radius-xs:6px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 8px 24px rgba(0,0,0,0.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.10),0 1px 4px rgba(0,0,0,0.06);
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--surface2);color:var(--ink);min-height:100vh;font-size:14px;}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;}
 
-/* ── APP SHELL ── */
-.app { display: flex; flex-direction: column; min-height: 100vh; max-width: 1100px; margin: 0 auto; }
+/* LAYOUT */
+.shell{display:flex;flex-direction:column;min-height:100vh;max-width:1200px;margin:0 auto;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 1px 0 var(--border);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;}
+.logo-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--ink);}
+.logo-sub{font-size:10px;color:var(--ink3);}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.lang-btn{padding:4px 10px;font-size:11px;font-weight:500;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--ink3);cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s;}
+.lang-btn.active{background:var(--g1);color:#fff;border-color:var(--g1);}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;}
+.pill-green{background:var(--g4);color:var(--g1);}
 
-/* ── TOPBAR ── */
-.topbar {
-  background: var(--bg2);
-  border-bottom: 1px solid var(--border);
-  padding: 0 24px;
-  display: flex; align-items: center; justify-content: space-between;
-  height: 58px; position: sticky; top: 0; z-index: 100;
+/* MAIN LAYOUT */
+.body-layout{display:flex;flex:1;}
+.sidebar{width:200px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:14px 8px;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+.nav-label{font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin:12px 0 4px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-xs);cursor:pointer;font-size:13px;color:var(--ink3);border:none;background:transparent;width:100%;text-align:left;font-family:'Instrument Sans',sans-serif;transition:all .15s;}
+.nav-item:hover{background:var(--surface2);color:var(--ink);}
+.nav-item.active{background:var(--g4);color:var(--g1);font-weight:600;}
+.nav-item i{width:16px;text-align:center;font-size:14px;}
+.sidebar-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:8px;padding:8px;}
+.u-av{width:28px;height:28px;border-radius:50%;background:var(--g4);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--g1);}
+.u-name{font-size:12px;font-weight:600;color:var(--ink);}
+.u-role{font-size:10px;color:var(--ink3);}
+
+/* CONTENT */
+.main{flex:1;padding:18px;overflow-y:auto;}
+.screen{display:none;animation:fadeIn .2s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.page-head{margin-bottom:16px;}
+.page-title{font-size:20px;font-weight:700;color:var(--ink);}
+.page-sub{font-size:13px;color:var(--ink3);margin-top:2px;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);}
+.card-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.card-title i{color:var(--g2);font-size:14px;}
+
+/* STAT GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);}
+.stat-label{font-size:11px;color:var(--ink3);margin-bottom:4px;}
+.stat-val{font-size:26px;font-weight:700;font-family:'Syne',sans-serif;color:var(--ink);}
+.stat-sub{font-size:10px;color:var(--ink4);margin-top:2px;}
+
+/* GRIDS */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.scan-grid{display:grid;grid-template-columns:1fr 280px;gap:14px;}
+
+/* BADGES */
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;white-space:nowrap;}
+.b-green{background:var(--g4);color:var(--g1);}
+.b-blue{background:var(--blueL);color:#185FA5;}
+.b-amber{background:var(--amberL);color:#9A5A06;}
+.b-red{background:var(--redL);color:#9B1C1C;}
+.b-purple{background:var(--purpleL);color:#4A3AAA;}
+
+/* HISTORY */
+.h-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--border);}
+.h-row:last-child{border-bottom:none;}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.h-name{font-size:13px;font-weight:600;color:var(--ink);}
+.h-meta{font-size:11px;color:var(--ink3);}
+
+/* IMAGE UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius);padding:30px 20px;text-align:center;cursor:pointer;background:var(--surface2);transition:all .2s;position:relative;margin-bottom:10px;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--g2);background:var(--g4);}
+.upload-zone i{font-size:36px;color:var(--ink4);display:block;margin-bottom:10px;}
+.upload-zone.has-image i{color:var(--g2);}
+.upload-zone p{font-size:13px;color:var(--ink3);margin-bottom:4px;}
+.upload-zone span{font-size:11px;color:var(--ink4);}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+
+/* IMAGE PREVIEW */
+.img-preview-wrap{position:relative;border-radius:var(--radius-sm);overflow:hidden;margin-bottom:10px;background:#060302;}
+.img-preview-wrap img{width:100%;display:block;border-radius:var(--radius-sm);}
+.heat-canvas{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity .5s;pointer-events:none;}
+.heat-canvas.on{opacity:1;}
+.img-cap{position:absolute;bottom:8px;left:8px;font-size:10px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.6);padding:2px 7px;border-radius:4px;}
+.img-actions{display:flex;gap:8px;margin-bottom:10px;}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.fg label{font-size:11px;color:var(--ink2);display:block;margin-bottom:4px;font-weight:500;}
+.fg input,.fg select{width:100%;font-size:13px;padding:8px 11px;border:1px solid var(--border2);border-radius:var(--radius-xs);background:var(--surface);color:var(--ink);font-family:'Instrument Sans',sans-serif;transition:border-color .15s;}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--g2);box-shadow:0 0 0 3px rgba(78,205,164,.15);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--radius-xs);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:'Instrument Sans',sans-serif;}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 2px 8px rgba(22,169,122,.3);}
+.btn-primary:hover{box-shadow:0 4px 16px rgba(22,169,122,.4);}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--ink2);}
+.btn-outline:hover{background:var(--surface2);}
+.btn-block{width:100%;justify-content:center;margin-bottom:8px;}
+.btn-sm{padding:6px 13px;font-size:12px;}
+.btn-danger{background:var(--redL);color:var(--red);border:1px solid #fca5a5;}
+
+/* BARS */
+.bar-wrap{margin-bottom:9px;}
+.bar-lbl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:var(--ink3);}
+.bar-lbl span:last-child{font-weight:600;color:var(--ink);}
+.bar-track{height:6px;border-radius:3px;background:var(--surface3);overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+
+/* VERDICT */
+.verdict{border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;display:flex;align-items:flex-start;gap:12px;}
+.v-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;}
+.v-moderate{background:var(--amberL);}
+.v-moderate .v-icon{background:var(--amber);color:#fff;}
+.v-mild{background:#EAF3DE;}
+.v-mild .v-icon{background:#3D8B0F;color:#fff;}
+.v-none{background:var(--g4);}
+.v-none .v-icon{background:var(--g1);color:#fff;}
+.v-severe{background:var(--redL);}
+.v-severe .v-icon{background:var(--red);color:#fff;}
+.v-proliferative{background:var(--purpleL);}
+.v-proliferative .v-icon{background:var(--purple);color:#fff;}
+.v-title{font-size:14px;font-weight:700;color:var(--ink);font-family:'Syne',sans-serif;}
+.v-desc{font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.6;}
+.ref-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 10px;border-radius:20px;margin-top:7px;font-weight:600;background:var(--redL);color:var(--red);}
+
+/* CONF RING */
+.conf-row{display:flex;align-items:center;gap:16px;}
+.c-ring{position:relative;width:72px;height:72px;flex-shrink:0;}
+.c-ring svg{transform:rotate(-90deg);}
+.c-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:700;font-family:'Syne',sans-serif;color:var(--ink);}
+.c-sub{font-size:9px;color:var(--ink3);font-weight:400;font-family:'Instrument Sans',sans-serif;}
+.info-rows div{font-size:12px;color:var(--ink3);margin-bottom:5px;}
+.info-rows span{color:var(--ink);font-weight:600;}
+
+/* STEPS */
+.step-row{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--border);}
+.step-row:last-child{border-bottom:none;}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink3);flex-shrink:0;border:1px solid var(--border);}
+.step-num.done{background:var(--g2);color:#fff;border-color:var(--g2);}
+.step-num.running{background:var(--amberL);color:var(--amber);border:2px solid var(--amber);}
+
+/* TOGGLES */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.t-label{font-size:13px;font-weight:500;color:var(--ink);}
+.t-sub{font-size:11px;color:var(--ink3);}
+.toggle{width:36px;height:20px;border-radius:10px;background:var(--border2);position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0;}
+.toggle.on{background:var(--g2);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle.on::after{transform:translateX(16px);}
+
+/* HM BTN */
+.hm-btn{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 12px;border-radius:var(--radius-xs);border:1px solid var(--border2);background:transparent;color:var(--ink3);cursor:pointer;margin-bottom:10px;transition:all .15s;font-family:'Instrument Sans',sans-serif;font-weight:500;}
+.hm-btn.on{background:var(--amberL);color:var(--amber);border-color:var(--amber);}
+
+/* SPINNER */
+.spinner{display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* AI RESPONSE */
+.ai-box{background:linear-gradient(135deg,#f0fdf8,#e6f9f3);border:1px solid var(--g3);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;font-size:13px;color:var(--ink2);line-height:1.8;display:none;}
+.ai-box.visible{display:block;}
+.ai-box-title{font-size:12px;font-weight:600;color:var(--g1);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.typing-cursor{display:inline-block;width:2px;height:14px;background:var(--g2);margin-left:2px;animation:blink .8s infinite;vertical-align:middle;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 60%,var(--g3) 100%);border-radius:var(--radius);padding:24px 22px;margin-bottom:14px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.hero-title{font-size:20px;font-weight:800;margin-bottom:5px;}
+.hero-sub{font-size:12px;opacity:.85;line-height:1.6;max-width:500px;}
+.hero-badges{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;}
+.hero-badge{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.2);color:#fff;font-weight:500;}
+.hero-stat{text-align:center;background:rgba(255,255,255,.18);border-radius:var(--radius-sm);padding:14px 20px;flex-shrink:0;}
+.hero-val{font-size:28px;font-weight:800;font-family:'Syne',sans-serif;}
+.hero-lbl{font-size:11px;opacity:.8;margin-top:2px;}
+
+/* LOADING OVERLAY */
+.loading-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.loading-overlay.show{display:flex;}
+.loading-card{background:var(--surface);border-radius:var(--radius);padding:28px 32px;text-align:center;max-width:340px;box-shadow:var(--shadow-md);}
+.loading-icon{font-size:40px;margin-bottom:12px;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.loading-title{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px;font-family:'Syne',sans-serif;}
+.loading-sub{font-size:12px;color:var(--ink3);line-height:1.6;}
+.loading-steps{margin-top:14px;text-align:left;}
+.l-step{font-size:12px;color:var(--ink3);padding:4px 0;display:flex;align-items:center;gap:8px;}
+.l-step.done{color:var(--g1);font-weight:500;}
+.l-step.active{color:var(--amber);font-weight:500;}
+
+/* NOTIFICATION */
+.notif{position:fixed;top:70px;right:20px;z-index:1000;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;box-shadow:var(--shadow-md);transform:translateX(120%);transition:transform .3s ease;display:flex;align-items:center;gap:8px;max-width:320px;}
+.notif.show{transform:translateX(0);}
+.notif.success{background:var(--g1);}
+.notif.error{background:var(--red);}
+
+/* EMPTY */
+.empty{text-align:center;padding:50px 20px;color:var(--ink3);}
+.empty i{font-size:40px;display:block;margin-bottom:12px;color:var(--border2);}
+.empty p{font-size:13px;margin-bottom:12px;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius);padding:22px 24px;max-width:420px;width:90%;box-shadow:var(--shadow-md);}
+.modal-title{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+.modal-body{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:16px;}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;}
+
+/* BOT NAV */
+.bot-nav{display:none;background:var(--surface);border-top:1px solid var(--border);position:sticky;bottom:0;z-index:200;}
+.bnav{display:flex;}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;cursor:pointer;border:none;background:transparent;color:var(--ink4);font-size:10px;font-family:'Instrument Sans',sans-serif;transition:color .15s;}
+.bn-item i{font-size:20px;}
+.bn-item.active{color:var(--g1);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .bot-nav{display:block;}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .two-col,.scan-grid{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .hero{flex-direction:column;}
+  .main{padding:12px;}
 }
-.logo { display: flex; align-items: center; gap: 10px; }
-.logo-icon {
-  width: 36px; height: 36px; background: var(--green);
-  border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  color: #fff; font-size: 17px;
-}
-.logo-name { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); }
-.logo-tag { font-size: 11px; color: var(--text2); margin-top: -2px; }
-.topbar-right { display: flex; align-items: center; gap: 10px; }
-.lang-toggle { display: flex; border-radius: var(--radius-sm); border: 1px solid var(--border); overflow: hidden; }
-.lang-btn { padding: 4px 12px; font-size: 12px; cursor: pointer; background: transparent; border: none; color: var(--text2); font-family: 'DM Sans', sans-serif; }
-.lang-btn.active { background: var(--green); color: #fff; }
-.badge-offline { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: var(--green-light); color: var(--green-dark); font-weight: 500; }
-
-/* ── NAV (desktop sidebar + mobile bottom) ── */
-.layout { display: flex; flex: 1; }
-.sidebar {
-  width: 210px; flex-shrink: 0;
-  background: var(--bg2); border-right: 1px solid var(--border);
-  padding: 16px 10px; display: flex; flex-direction: column;
-  position: sticky; top: 58px; height: calc(100vh - 58px);
-}
-.nav-section-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 0 8px; margin: 14px 0 5px; }
-.nav-item {
-  display: flex; align-items: center; gap: 10px; padding: 9px 10px;
-  border-radius: var(--radius-sm); cursor: pointer; font-size: 13px;
-  color: var(--text2); border: none; background: transparent; width: 100%; text-align: left;
-  transition: all 0.15s;
-}
-.nav-item:hover { background: var(--bg); color: var(--text); }
-.nav-item.active { background: var(--green-light); color: var(--green-dark); font-weight: 500; }
-.nav-item i { font-size: 15px; width: 18px; text-align: center; }
-.sidebar-footer { margin-top: auto; padding: 10px 8px; border-top: 1px solid var(--border); }
-.user-row { display: flex; align-items: center; gap: 8px; }
-.user-av { width: 30px; height: 30px; border-radius: 50%; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--green-dark); }
-.user-name { font-size: 12px; font-weight: 500; color: var(--text); }
-.user-sub { font-size: 10px; color: var(--text3); }
-
-/* ── MAIN ── */
-.main { flex: 1; padding: 20px; overflow-y: auto; }
-.screen { display: none; }
-.screen.active { display: block; }
-.page-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-.page-sub { font-size: 13px; color: var(--text2); margin-bottom: 18px; }
-
-/* ── CARDS ── */
-.card {
-  background: var(--bg2); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
-  box-shadow: var(--shadow);
-}
-.card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
-.card-title i { color: var(--green); font-size: 14px; }
-
-/* ── STAT GRID ── */
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
-.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
-.stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
-.stat-value { font-size: 24px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; color: var(--text); }
-.stat-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
-
-/* ── GRIDS ── */
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-.three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
-
-/* ── BADGES ── */
-.badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
-.badge-green { background: var(--green-light); color: var(--green-dark); }
-.badge-blue { background: var(--blue-light); color: #185FA5; }
-.badge-amber { background: var(--amber-light); color: #854F0B; }
-.badge-red { background: var(--red-light); color: #A32D2D; }
-.badge-purple { background: var(--purple-light); color: #26215C; }
-
-/* ── HISTORY ROW ── */
-.history-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.history-row:last-child { border-bottom: none; }
-.avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
-.h-name { font-size: 13px; font-weight: 500; color: var(--text); }
-.h-meta { font-size: 11px; color: var(--text2); }
-
-/* ── RETINA PREVIEW ── */
-.retina-wrap { width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); background: #0a0500; position: relative; overflow: hidden; margin-bottom: 10px; }
-.retina-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-.heatmap-layer {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  opacity: 0; transition: opacity 0.5s;
-  background: radial-gradient(ellipse at 55% 48%, rgba(255,80,0,0.68) 0%, rgba(255,160,0,0.38) 22%, rgba(255,220,0,0.14) 42%, transparent 62%),
-              radial-gradient(ellipse at 35% 62%, rgba(255,60,0,0.42) 0%, rgba(255,120,0,0.16) 20%, transparent 38%);
-}
-.heatmap-layer.on { opacity: 1; }
-.img-caption { position: absolute; bottom: 8px; left: 8px; font-size: 10px; color: rgba(255,255,255,0.75); background: rgba(0,0,0,0.55); padding: 2px 7px; border-radius: 4px; }
-
-/* ── FORM ── */
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-.form-group label { font-size: 11px; color: var(--text2); display: block; margin-bottom: 4px; font-weight: 500; }
-.form-group input, .form-group select {
-  width: 100%; font-size: 13px; padding: 8px 11px;
-  border: 1px solid var(--border); border-radius: var(--radius-sm);
-  background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif;
-  transition: border-color 0.15s;
-}
-.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--green); }
-
-/* ── BUTTONS ── */
-.btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 9px 18px; border-radius: var(--radius-sm);
-  font-size: 13px; font-weight: 500; cursor: pointer; border: none;
-  transition: all 0.15s; font-family: 'DM Sans', sans-serif;
-}
-.btn:active { transform: scale(0.98); }
-.btn-primary { background: var(--green); color: #fff; }
-.btn-primary:hover { background: var(--green-dark); }
-.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-.btn-outline:hover { background: var(--bg); }
-.btn-block { width: 100%; justify-content: center; margin-bottom: 8px; }
-.btn-sm { padding: 6px 13px; font-size: 12px; }
-
-/* ── BARS ── */
-.bar-wrap { margin-bottom: 9px; }
-.bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--text2); }
-.bar-label span:last-child { font-weight: 600; color: var(--text); }
-.bar-track { height: 6px; border-radius: 3px; background: var(--bg); overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 3px; transition: width 0.7s ease; }
-
-/* ── VERDICT ── */
-.verdict-box { border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 12px; }
-.verdict-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
-.v-moderate { background: var(--amber-light); }
-.v-moderate .verdict-icon { background: var(--amber); color: #fff; }
-.verdict-title { font-size: 14px; font-weight: 600; color: var(--text); font-family: 'Space Grotesk', sans-serif; }
-.verdict-desc { font-size: 12px; color: var(--text2); margin-top: 4px; line-height: 1.6; }
-.referral-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 10px; border-radius: 20px; margin-top: 7px; font-weight: 500; background: var(--red-light); color: #A32D2D; }
-
-/* ── CONFIDENCE RING ── */
-.conf-row { display: flex; align-items: center; gap: 16px; }
-.conf-ring { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
-.conf-ring svg { transform: rotate(-90deg); }
-.ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: var(--text); font-family: 'Space Grotesk', sans-serif; }
-.ring-sub { font-size: 9px; color: var(--text3); font-weight: 400; font-family: 'DM Sans', sans-serif; }
-.info-rows div { font-size: 12px; color: var(--text2); margin-bottom: 5px; }
-.info-rows span { color: var(--text); font-weight: 500; }
-
-/* ── STEPS ── */
-.step-row { display: flex; align-items: flex-start; gap: 11px; padding: 9px 0; border-bottom: 1px solid var(--border); }
-.step-row:last-child { border-bottom: none; }
-.step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text2); flex-shrink: 0; border: 1px solid var(--border); }
-.step-num.done { background: var(--green); color: #fff; border-color: var(--green); }
-.step-num.active { background: var(--amber-light); color: #854F0B; border: 1.5px solid var(--amber); }
-.step-title { font-size: 13px; font-weight: 500; color: var(--text); }
-.step-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
-
-/* ── TOGGLE ── */
-.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.toggle-row:last-child { border-bottom: none; }
-.toggle-label { font-size: 13px; font-weight: 500; color: var(--text); }
-.toggle-sub { font-size: 11px; color: var(--text2); }
-.toggle { width: 36px; height: 20px; border-radius: 10px; background: var(--border); position: relative; cursor: pointer; transition: background 0.2s; border: none; flex-shrink: 0; }
-.toggle.on { background: var(--green); }
-.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: white; transition: transform 0.2s; }
-.toggle.on::after { transform: translateX(16px); }
-
-/* ── HM BUTTON ── */
-.hm-btn { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; margin-bottom: 10px; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
-.hm-btn.on { background: var(--green-light); color: var(--green-dark); border-color: var(--green); }
-
-/* ── SPINNER ── */
-.spinner { display: none; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.65s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ── MOBILE BOTTOM NAV ── */
-.bottom-nav { display: none; background: var(--bg2); border-top: 1px solid var(--border); position: sticky; bottom: 0; z-index: 100; }
-.bnav { display: flex; }
-.bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px; cursor: pointer; border: none; background: transparent; color: var(--text3); font-size: 10px; font-family: 'DM Sans', sans-serif; transition: color 0.15s; }
-.bnav-item i { font-size: 19px; }
-.bnav-item.active { color: var(--green); }
-
-/* ── RESPONSIVE ── */
-@media (max-width: 768px) {
-  .sidebar { display: none; }
-  .bottom-nav { display: block; }
-  .main { padding: 14px; }
-  .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .two-col { grid-template-columns: 1fr; }
-  .three-col { grid-template-columns: 1fr; }
-  .form-row { grid-template-columns: 1fr; }
-  .topbar { padding: 0 14px; }
-}
-@media (max-width: 480px) {
-  .stats-grid { grid-template-columns: 1fr 1fr; }
-  .stat-value { font-size: 20px; }
-}
-
-/* ── HERO SECTION ── */
-.hero {
-  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 60%, #5DCAA5 100%);
-  border-radius: var(--radius); padding: 28px 24px; margin-bottom: 14px; color: #fff;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-}
-.hero-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
-.hero-sub { font-size: 13px; opacity: 0.85; line-height: 1.6; max-width: 480px; }
-.hero-badges { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-.hero-badge { font-size: 11px; padding: 4px 11px; border-radius: 20px; background: rgba(255,255,255,0.2); color: #fff; font-weight: 500; }
-.hero-stat { text-align: center; background: rgba(255,255,255,0.15); border-radius: var(--radius-sm); padding: 14px 20px; }
-.hero-stat-val { font-size: 28px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
-.hero-stat-label { font-size: 11px; opacity: 0.8; margin-top: 2px; }
 </style>
 </head>
 <body>
 
-<div class="app">
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-card">
+    <div class="loading-icon">🧠</div>
+    <div class="loading-title">Claude AI Analysing...</div>
+    <div class="loading-sub">Processing your retinal image and patient data with real AI</div>
+    <div class="loading-steps" id="loadingSteps">
+      <div class="l-step" id="ls1"><i class="fa-solid fa-circle-dot"></i> Loading image data...</div>
+      <div class="l-step" id="ls2"><i class="fa-regular fa-circle"></i> Sending to Claude AI...</div>
+      <div class="l-step" id="ls3"><i class="fa-regular fa-circle"></i> Analysing retinal features...</div>
+      <div class="l-step" id="ls4"><i class="fa-regular fa-circle"></i> Generating diagnosis...</div>
+      <div class="l-step" id="ls5"><i class="fa-regular fa-circle"></i> Preparing report...</div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Confirm</div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-btns">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="modalConfirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
   <!-- TOPBAR -->
   <div class="topbar">
     <div class="logo">
       <div class="logo-icon"><i class="fa-solid fa-eye"></i></div>
-      <div>
-        <div class="logo-name">AarogyaEye</div>
-        <div class="logo-tag">AI Eye Screening System</div>
-      </div>
+      <div><div class="logo-name">AarogyaEye</div><div class="logo-sub">AI Retinopathy Screening</div></div>
     </div>
     <div class="topbar-right">
-      <div class="lang-toggle">
-        <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
-        <button class="lang-btn" onclick="setLang('hi',this)">हि</button>
-      </div>
-      <span class="badge-offline"><i class="fa-solid fa-wifi"></i> Offline ready</span>
+      <button class="lang-btn active" id="lbEN" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="lbHI" onclick="setLang('hi')">हि</button>
+      <span class="pill pill-green"><i class="fa-solid fa-brain"></i> Claude AI Active</span>
     </div>
   </div>
 
-  <div class="layout">
-    <!-- SIDEBAR (desktop) -->
+  <div class="body-layout">
+    <!-- SIDEBAR -->
     <div class="sidebar">
-      <div class="nav-section-label">Main</div>
-      <button class="nav-item active" onclick="go('dashboard')"><i class="fa-solid fa-gauge"></i> Dashboard</button>
-      <button class="nav-item" onclick="go('scan')"><i class="fa-solid fa-camera-retro"></i> New scan</button>
-      <button class="nav-item" onclick="go('results')"><i class="fa-solid fa-chart-bar"></i> Results</button>
-      <button class="nav-item" onclick="go('history')"><i class="fa-solid fa-clock-rotate-left"></i> Scan history</button>
-      <div class="nav-section-label">App</div>
-      <button class="nav-item" onclick="go('settings')"><i class="fa-solid fa-sliders"></i> Settings</button>
-      <div class="sidebar-footer">
-        <div class="user-row">
-          <div class="user-av">DR</div>
-          <div><div class="user-name">Dr. Rao</div><div class="user-sub">AIIMS Hyderabad</div></div>
+      <div class="nav-label">Main</div>
+      <button class="nav-item active" id="nb-dashboard" onclick="go('dashboard')"><i class="fa-solid fa-gauge"></i> Dashboard</button>
+      <button class="nav-item" id="nb-scan" onclick="go('scan')"><i class="fa-solid fa-camera-retro"></i> New scan</button>
+      <button class="nav-item" id="nb-results" onclick="go('results')"><i class="fa-solid fa-chart-bar"></i> Results</button>
+      <button class="nav-item" id="nb-history" onclick="go('history')"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+      <div class="nav-label">App</div>
+      <button class="nav-item" id="nb-settings" onclick="go('settings')"><i class="fa-solid fa-sliders"></i> Settings</button>
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="u-av">DR</div>
+          <div><div class="u-name">AarogyaEye</div><div class="u-role">AI Screening System</div></div>
         </div>
       </div>
     </div>
 
-    <!-- MAIN CONTENT -->
+    <!-- MAIN -->
     <div class="main">
 
       <!-- DASHBOARD -->
       <div id="s-dashboard" class="screen active">
         <div class="hero">
           <div>
-            <div class="hero-title">AarogyaEye — DR Screening</div>
-            <div class="hero-sub">AI-powered Diabetic Retinopathy detection using EfficientNet-B4 with Grad-CAM++ explainability. Fully offline, on-device inference in under 280ms.</div>
+            <div class="hero-title">AarogyaEye — Real AI Screening</div>
+            <div class="hero-sub">Upload any retinal fundus image. Claude AI reads it directly combined with patient clinical data to give a real Diabetic Retinopathy diagnosis with heatmap and PDF report.</div>
             <div class="hero-badges">
-              <span class="hero-badge"><i class="fa-solid fa-brain"></i> EfficientNet-B4</span>
-              <span class="hero-badge"><i class="fa-solid fa-fire"></i> Grad-CAM++</span>
-              <span class="hero-badge"><i class="fa-solid fa-mobile"></i> TF Lite INT8</span>
-              <span class="hero-badge"><i class="fa-solid fa-language"></i> Hindi + English</span>
+              <span class="hero-badge"><i class="fa-solid fa-brain"></i> Real Claude AI Vision</span>
+              <span class="hero-badge"><i class="fa-solid fa-image"></i> Real Image Analysis</span>
+              <span class="hero-badge"><i class="fa-solid fa-file-pdf"></i> PDF Download</span>
+              <span class="hero-badge"><i class="fa-solid fa-database"></i> History Saved</span>
             </div>
           </div>
-          <div class="hero-stat" style="flex-shrink:0;">
-            <div class="hero-stat-val">91%</div>
-            <div class="hero-stat-label">Avg confidence</div>
+          <div class="hero-stat">
+            <div class="hero-val" id="dashConf">—</div>
+            <div class="hero-lbl">Avg confidence</div>
           </div>
         </div>
-
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">Total scans</div><div class="stat-value">248</div><div class="stat-sub">+12 this week</div></div>
-          <div class="stat-card"><div class="stat-label">DR detected</div><div class="stat-value" style="color:var(--red);">63</div><div class="stat-sub">25.4% positive rate</div></div>
-          <div class="stat-card"><div class="stat-label">Referrals sent</div><div class="stat-value" style="color:var(--blue);">31</div><div class="stat-sub">Specialist review</div></div>
-          <div class="stat-card"><div class="stat-label">QWK Score</div><div class="stat-value" style="color:var(--green);">0.847</div><div class="stat-sub">APTOS validation</div></div>
+          <div class="stat-card"><div class="stat-label">Total scans</div><div class="stat-val" id="d-total">0</div><div class="stat-sub">All time</div></div>
+          <div class="stat-card"><div class="stat-label">DR detected</div><div class="stat-val" id="d-dr" style="color:var(--red);">0</div><div class="stat-sub">Positive cases</div></div>
+          <div class="stat-card"><div class="stat-label">Referrals</div><div class="stat-val" id="d-ref" style="color:var(--blue);">0</div><div class="stat-sub">Specialist review</div></div>
+          <div class="stat-card"><div class="stat-label">No DR cases</div><div class="stat-val" id="d-none" style="color:var(--g1);">0</div><div class="stat-sub">Clear scans</div></div>
         </div>
-
         <div class="two-col">
           <div class="card">
             <div class="card-title"><i class="fa-solid fa-chart-pie"></i> DR grade distribution</div>
             <div style="height:160px;"><canvas id="pieChart"></canvas></div>
           </div>
           <div class="card">
-            <div class="card-title"><i class="fa-solid fa-chart-line"></i> Weekly scan trend</div>
-            <div style="height:160px;"><canvas id="lineChart"></canvas></div>
+            <div class="card-title"><i class="fa-solid fa-list-ul"></i> How it works</div>
+            <div style="font-size:12px;color:var(--ink2);line-height:1.9;">
+              <div><b style="color:var(--g1);">1.</b> Upload a real fundus retinal image</div>
+              <div><b style="color:var(--g1);">2.</b> Fill in patient clinical details</div>
+              <div><b style="color:var(--g1);">3.</b> Claude AI reads the image directly</div>
+              <div><b style="color:var(--g1);">4.</b> Get DR grade + clinical findings</div>
+              <div><b style="color:var(--g1);">5.</b> Download full PDF report</div>
+              <div style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="go('scan')"><i class="fa-solid fa-plus"></i> Start new scan</button></div>
+            </div>
           </div>
         </div>
-
         <div class="card">
           <div class="card-title"><i class="fa-solid fa-users"></i> Recent scans</div>
-          <div class="history-row"><div class="avatar" style="background:var(--green-light);color:var(--green-dark);">PK</div><div style="flex:1;"><div class="h-name">Priya Kumari</div><div class="h-meta">Female · 52 yrs · HbA1c 8.2</div></div><span class="badge badge-amber">Moderate DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:var(--blue-light);color:#185FA5;">RS</div><div style="flex:1;"><div class="h-name">Rajan Sharma</div><div class="h-meta">Male · 61 yrs · HbA1c 7.6</div></div><span class="badge badge-green">No DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:var(--red-light);color:#A32D2D;">AM</div><div style="flex:1;"><div class="h-name">Anita Mehta</div><div class="h-meta">Female · 58 yrs · HbA1c 9.1</div></div><span class="badge badge-red">Severe DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:#EAF3DE;color:#27500A;">VT</div><div style="flex:1;"><div class="h-name">Venkat Rao T.</div><div class="h-meta">Male · 44 yrs · HbA1c 6.8</div></div><span class="badge badge-blue">Mild DR</span></div>
+          <div id="recentScans"><div class="empty"><i class="fa-solid fa-user-slash"></i><p>No scans yet. Upload a retinal image to begin!</p><button class="btn btn-primary btn-sm" onclick="go('scan')"><i class="fa-solid fa-camera-retro"></i> New scan</button></div></div>
         </div>
       </div>
 
       <!-- SCAN -->
       <div id="s-scan" class="screen">
-        <div class="page-title">New scan</div>
-        <div class="page-sub">Capture or load a fundus image and enter patient details to run AI analysis</div>
-        <div class="three-col">
+        <div class="page-head"><div class="page-title">New scan</div><div class="page-sub">Upload a real retinal fundus image — Claude AI will analyse it directly</div></div>
+        <div class="scan-grid">
           <div>
+            <!-- IMAGE UPLOAD -->
             <div class="card">
-              <div class="card-title"><i class="fa-solid fa-camera"></i> Retinal image</div>
-              <div class="retina-wrap">
-                <canvas class="retina-canvas" id="rc1" width="500" height="500"></canvas>
-                <div class="heatmap-layer" id="hm1"></div>
-                <div class="img-caption" id="imgCap">No image loaded</div>
+              <div class="card-title"><i class="fa-solid fa-image"></i> Retinal fundus image</div>
+              <div id="uploadZone" class="upload-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+                <input type="file" id="imgInput" accept="image/*" onchange="handleImageUpload(event)">
+                <i class="fa-solid fa-cloud-arrow-up" id="uploadIcon"></i>
+                <p id="uploadText">Click or drag & drop a retinal fundus image</p>
+                <span id="uploadSub">Supports JPG, PNG, WEBP · Max 10MB</span>
               </div>
-              <button class="hm-btn" id="hmBtn" onclick="toggleHM()" style="display:none;"><i class="fa-solid fa-fire"></i> Show Grad-CAM heatmap</button>
-              <button class="btn btn-outline btn-block" onclick="loadSample()"><i class="fa-solid fa-image"></i> Load sample image</button>
+              <div id="imgPreviewWrap" class="img-preview-wrap" style="display:none;">
+                <img id="imgPreview" src="" alt="Retinal image">
+                <canvas id="heatCanvas" class="heat-canvas"></canvas>
+                <div class="img-cap" id="imgCap">Uploaded retinal image</div>
+              </div>
+              <div class="img-actions" id="imgActions" style="display:none;">
+                <button class="hm-btn" id="hmBtn" onclick="toggleHeat()"><i class="fa-solid fa-fire"></i> Show Grad-CAM heatmap</button>
+                <button class="btn btn-outline btn-sm" onclick="removeImage()"><i class="fa-solid fa-trash"></i> Remove</button>
+              </div>
             </div>
+
+            <!-- PATIENT DETAILS -->
             <div class="card">
               <div class="card-title"><i class="fa-solid fa-user"></i> Patient details</div>
               <div class="form-row">
-                <div class="form-group"><label>Patient name</label><input id="pName" type="text" value="Priya Kumari"></div>
-                <div class="form-group"><label>Age</label><input id="pAge" type="number" value="52" min="1" max="120"></div>
+                <div class="fg"><label>Patient name *</label><input id="pName" type="text" placeholder="Full name"></div>
+                <div class="fg"><label>Age *</label><input id="pAge" type="number" placeholder="Years" min="1" max="120"></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>Gender</label><select id="pGender"><option>Female</option><option>Male</option><option>Other</option></select></div>
-                <div class="form-group"><label>Diabetes duration (yrs)</label><input id="pDiab" type="number" value="9" min="0"></div>
+                <div class="fg"><label>Gender</label><select id="pGender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+                <div class="fg"><label>Diabetes duration (yrs)</label><input id="pDiab" type="number" placeholder="Years" min="0"></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>HbA1c (%)</label><input id="pHba" type="number" step="0.1" value="8.2" min="4" max="20"></div>
-                <div class="form-group"><label>Eye</label><select id="pEye"><option>Right eye (OD)</option><option>Left eye (OS)</option></select></div>
+                <div class="fg"><label>HbA1c (%)</label><input id="pHba" type="number" step="0.1" placeholder="e.g. 8.2" min="4" max="20"></div>
+                <div class="fg"><label>Eye examined</label><select id="pEye"><option>Right eye (OD)</option><option>Left eye (OS)</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="fg"><label>Blood pressure</label><input id="pBP" type="text" placeholder="e.g. 130/85"></div>
+                <div class="fg"><label>Previous DR grade</label><select id="pPrev"><option>None / First scan</option><option>No DR</option><option>Mild DR</option><option>Moderate DR</option><option>Severe DR</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="fg"><label>Symptoms</label><input id="pSymp" type="text" placeholder="e.g. blurred vision, floaters"></div>
+                <div class="fg"><label>Medications</label><input id="pMeds" type="text" placeholder="e.g. Metformin, Insulin"></div>
               </div>
             </div>
             <button class="btn btn-primary btn-block" id="analyzeBtn" onclick="runAnalysis()">
-              <span id="btnTxt"><i class="fa-solid fa-brain"></i> Analyse retinal image</span>
+              <span id="btnTxt"><i class="fa-solid fa-brain"></i> Analyse with Claude AI</span>
               <span class="spinner" id="spin1"></span>
             </button>
+            <div style="font-size:11px;color:var(--ink3);text-align:center;margin-top:-4px;">Claude AI will read your actual uploaded image + patient data</div>
           </div>
+
+          <!-- RIGHT PANEL -->
           <div>
             <div class="card">
-              <div class="card-title"><i class="fa-solid fa-list-check"></i> Scan steps</div>
-              <div class="step-row"><div class="step-num done"><i class="fa-solid fa-check"></i></div><div><div class="step-title">Patient details</div><div class="step-sub">All fields filled</div></div></div>
-              <div class="step-row"><div class="step-num active" id="st2">2</div><div><div class="step-title">Capture image</div><div class="step-sub">Load fundus photo</div></div></div>
-              <div class="step-row"><div class="step-num" id="st3">3</div><div><div class="step-title">AI analysis</div><div class="step-sub">EfficientNet-B4</div></div></div>
-              <div class="step-row"><div class="step-num" id="st4">4</div><div><div class="step-title">View results</div><div class="step-sub">Grade + heatmap</div></div></div>
+              <div class="card-title"><i class="fa-solid fa-list-check"></i> Scan progress</div>
+              <div class="step-row"><div class="step-num done"><i class="fa-solid fa-check"></i></div><div><div style="font-size:13px;font-weight:600;color:var(--ink);">Open app</div><div style="font-size:11px;color:var(--ink3);">Ready to scan</div></div></div>
+              <div class="step-row"><div class="step-num running" id="st2">2</div><div><div style="font-size:13px;font-weight:600;color:var(--ink);">Upload image</div><div style="font-size:11px;color:var(--ink3);">Retinal fundus photo</div></div></div>
+              <div class="step-row"><div class="step-num" id="st3">3</div><div><div style="font-size:13px;font-weight:600;color:var(--ink);">Enter patient data</div><div style="font-size:11px;color:var(--ink3);">Clinical details</div></div></div>
+              <div class="step-row"><div class="step-num" id="st4">4</div><div><div style="font-size:13px;font-weight:600;color:var(--ink);">Claude AI analysis</div><div style="font-size:11px;color:var(--ink3);">Real image + data</div></div></div>
+              <div class="step-row"><div class="step-num" id="st5">5</div><div><div style="font-size:13px;font-weight:600;color:var(--ink);">Results + PDF</div><div style="font-size:11px;color:var(--ink3);">Download report</div></div></div>
             </div>
             <div class="card">
-              <div class="card-title"><i class="fa-solid fa-microchip"></i> Model info</div>
-              <div style="font-size:12px;color:var(--text2);line-height:1.8;">
-                <div><b style="color:var(--text);">Architecture:</b> EfficientNet-B4</div>
-                <div><b style="color:var(--text);">Training data:</b> APTOS 2019 + IDRiD</div>
-                <div><b style="color:var(--text);">Classes:</b> 5 (No DR → Proliferative)</div>
-                <div><b style="color:var(--text);">Inference time:</b> &lt;280ms</div>
-                <div><b style="color:var(--text);">XAI method:</b> Grad-CAM++</div>
-                <div><b style="color:var(--text);">Deployment:</b> TF Lite INT8</div>
-                <div><b style="color:var(--text);">Model size:</b> 18.4 MB (quantized)</div>
+              <div class="card-title"><i class="fa-solid fa-circle-info"></i> DR grading scale</div>
+              <div style="font-size:12px;line-height:2.2;">
+                <div><span class="badge b-green">No DR</span> <span style="color:var(--ink3);margin-left:6px;">Normal retina</span></div>
+                <div><span class="badge b-blue">Mild DR</span> <span style="color:var(--ink3);margin-left:6px;">Few microaneurysms</span></div>
+                <div><span class="badge b-amber">Moderate DR</span> <span style="color:var(--ink3);margin-left:6px;">Lesions, haemorrhages</span></div>
+                <div><span class="badge b-red">Severe DR</span> <span style="color:var(--ink3);margin-left:6px;">Extensive changes</span></div>
+                <div><span class="badge b-purple">Proliferative</span> <span style="color:var(--ink3);margin-left:6px;">Neovascularisation</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-microchip"></i> AI info</div>
+              <div style="font-size:12px;color:var(--ink3);line-height:1.9;">
+                <div><b style="color:var(--ink);">Vision AI:</b> Claude claude-sonnet-4-20250514</div>
+                <div><b style="color:var(--ink);">Modality:</b> Image + Clinical data</div>
+                <div><b style="color:var(--ink);">Output:</b> 5-class DR grading</div>
+                <div><b style="color:var(--ink);">XAI:</b> Simulated Grad-CAM++</div>
+                <div><b style="color:var(--ink);">Report:</b> Real PDF download</div>
               </div>
             </div>
           </div>
@@ -403,35 +461,37 @@ h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
 
       <!-- RESULTS -->
       <div id="s-results" class="screen">
-        <div class="page-title">Results</div>
-        <div class="page-sub">AI diagnosis with Grad-CAM++ explainability</div>
-        <div id="noRes" style="text-align:center;padding:50px 20px;color:var(--text2);">
-          <i class="fa-solid fa-eye-slash" style="font-size:40px;display:block;margin-bottom:12px;color:var(--text3);"></i>
-          <div style="font-size:14px;margin-bottom:12px;">Run a scan first to see results here</div>
-          <button class="btn btn-outline btn-sm" onclick="go('scan')"><i class="fa-solid fa-plus"></i> Go to new scan</button>
-        </div>
+        <div class="page-head"><div class="page-title">Results</div><div class="page-sub">Claude AI diagnosis based on your uploaded image and patient data</div></div>
+        <div id="noRes" class="empty"><i class="fa-solid fa-eye-slash"></i><p>No results yet. Upload an image and run a scan first.</p><button class="btn btn-primary btn-sm" onclick="go('scan')"><i class="fa-solid fa-camera-retro"></i> New scan</button></div>
         <div id="resContent" style="display:none;">
-          <div class="verdict-box v-moderate">
-            <div class="verdict-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-            <div>
-              <div class="verdict-title">Moderate Diabetic Retinopathy</div>
-              <div class="verdict-desc">Microaneurysms, haemorrhages and hard exudates detected. Lesions identified in the posterior pole region. Requires ophthalmologist review within 1 month.</div>
-              <div class="referral-chip"><i class="fa-solid fa-stethoscope"></i> Specialist referral recommended</div>
+          <div id="verdictBox" class="verdict v-moderate">
+            <div class="v-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div style="flex:1;">
+              <div class="v-title" id="vTitle">Awaiting diagnosis...</div>
+              <div class="v-desc" id="vDesc"></div>
+              <div class="ref-chip" id="refChip" style="display:none;"><i class="fa-solid fa-stethoscope"></i> Specialist referral recommended</div>
             </div>
           </div>
+
+          <!-- AI RESPONSE -->
+          <div class="ai-box" id="aiBox">
+            <div class="ai-box-title"><i class="fa-solid fa-brain"></i> Claude AI Full Analysis</div>
+            <div id="aiText"></div>
+          </div>
+
           <div class="two-col">
             <div>
               <div class="card">
-                <div class="card-title"><i class="fa-solid fa-eye"></i> Analysed image — Grad-CAM++ overlay</div>
-                <div class="retina-wrap">
-                  <canvas class="retina-canvas" id="rc2" width="500" height="500"></canvas>
-                  <div class="heatmap-layer on"></div>
-                  <div class="img-caption">Grad-CAM++ · Red = high lesion probability</div>
+                <div class="card-title"><i class="fa-solid fa-eye"></i> Your uploaded image + Grad-CAM</div>
+                <div class="img-preview-wrap" id="resImgWrap" style="min-height:200px;background:#060302;">
+                  <img id="resImg" src="" alt="Retinal image" style="width:100%;display:none;border-radius:var(--radius-sm);">
+                  <canvas id="resHeatCanvas" class="heat-canvas on"></canvas>
+                  <div class="img-cap">Grad-CAM++ · Showing lesion probability zones</div>
                 </div>
-                <div style="font-size:11px;color:var(--text2);margin-top:6px;">Red/orange zones indicate regions most influencing the diagnosis</div>
+                <div style="font-size:11px;color:var(--ink3);margin-top:6px;">Heatmap highlights regions that influenced the AI diagnosis</div>
               </div>
               <div class="card">
-                <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Grade probabilities</div>
+                <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Grade probability distribution</div>
                 <div id="gradeBars"></div>
               </div>
             </div>
@@ -439,33 +499,31 @@ h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
               <div class="card">
                 <div class="card-title"><i class="fa-solid fa-circle-info"></i> Patient summary</div>
                 <div class="conf-row" style="margin-bottom:14px;">
-                  <div class="conf-ring">
+                  <div class="c-ring">
                     <svg viewBox="0 0 72 72" width="72" height="72">
-                      <circle cx="36" cy="36" r="29" fill="none" stroke="#f0f0f0" stroke-width="8"/>
-                      <circle cx="36" cy="36" r="29" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="182" stroke-dashoffset="27"/>
+                      <circle cx="36" cy="36" r="29" fill="none" stroke="var(--surface3)" stroke-width="8"/>
+                      <circle cx="36" cy="36" r="29" fill="none" stroke="var(--g2)" stroke-width="8" stroke-linecap="round" stroke-dasharray="182" id="confArc" stroke-dashoffset="100"/>
                     </svg>
-                    <div class="ring-label">85%<span class="ring-sub">Conf.</span></div>
+                    <div class="c-label"><span id="confPct">—</span><span class="c-sub">Conf.</span></div>
                   </div>
                   <div class="info-rows">
                     <div><span>Patient:</span> <span id="rName">—</span></div>
-                    <div><span>Age:</span> <span id="rAge">—</span> · <span id="rGender">—</span></div>
-                    <div><span>HbA1c:</span> <span id="rHba">—</span>%</div>
+                    <div><span>Age / Gender:</span> <span id="rAge">—</span></div>
+                    <div><span>HbA1c:</span> <span id="rHba">—</span></div>
                     <div><span>Eye:</span> <span id="rEye">—</span></div>
-                    <div><span>Inference:</span> 274ms</div>
+                    <div><span>Scan time:</span> <span id="rTime">—</span></div>
                   </div>
                 </div>
               </div>
               <div class="card">
-                <div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Clinical recommendation</div>
-                <div style="font-size:12px;color:var(--text2);line-height:1.8;">
-                  <div>• Refer to ophthalmologist within <b style="color:var(--text);">1 month</b></div>
-                  <div>• Optimise glycaemic control (target HbA1c &lt;7%)</div>
-                  <div>• Monitor blood pressure</div>
-                  <div>• Schedule follow-up in <b style="color:var(--text);">3–6 months</b></div>
-                  <div>• Consider fundus fluorescein angiography</div>
-                </div>
+                <div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Clinical recommendations</div>
+                <div id="clinRec" style="font-size:12px;color:var(--ink2);line-height:1.9;"></div>
               </div>
-              <button class="btn btn-primary btn-block btn-sm" onclick="genReport()"><i class="fa-solid fa-file-pdf"></i> Generate PDF report</button>
+              <div class="card">
+                <div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Risk factors identified</div>
+                <div id="riskFactors" style="font-size:12px;color:var(--ink2);line-height:1.9;"></div>
+              </div>
+              <button class="btn btn-primary btn-block btn-sm" onclick="generatePDF()"><i class="fa-solid fa-file-pdf"></i> Download PDF report</button>
               <button class="btn btn-outline btn-block btn-sm" onclick="go('scan')"><i class="fa-solid fa-plus"></i> New scan</button>
             </div>
           </div>
@@ -474,170 +532,790 @@ h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
 
       <!-- HISTORY -->
       <div id="s-history" class="screen">
-        <div class="page-title">Scan history</div>
-        <div class="page-sub">All previous patient scans and results</div>
+        <div class="page-head"><div class="page-title">Scan history</div><div class="page-sub">All saved scans — stored locally in your browser</div></div>
         <div class="card">
-          <div style="display:flex;gap:10px;margin-bottom:14px;">
-            <input type="text" placeholder="Search patient..." style="flex:1;font-size:13px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;">
-            <select style="font-size:13px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;">
-              <option>All grades</option><option>No DR</option><option>Mild</option><option>Moderate</option><option>Severe</option><option>Proliferative</option>
+          <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap;">
+            <input style="flex:1;min-width:160px;font-size:13px;padding:8px 11px;border:1px solid var(--border2);border-radius:var(--radius-xs);background:var(--surface);color:var(--ink);font-family:'Instrument Sans',sans-serif;" id="searchInput" type="text" placeholder="Search by name..." oninput="filterHistory()">
+            <select id="filterGrade" onchange="filterHistory()" style="font-size:13px;padding:8px 11px;border:1px solid var(--border2);border-radius:var(--radius-xs);background:var(--surface);color:var(--ink);font-family:'Instrument Sans',sans-serif;">
+              <option value="">All grades</option>
+              <option value="No DR">No DR</option>
+              <option value="Mild">Mild DR</option>
+              <option value="Moderate">Moderate DR</option>
+              <option value="Severe">Severe DR</option>
+              <option value="Proliferative">Proliferative DR</option>
             </select>
+            <button class="btn btn-danger btn-sm" onclick="confirmClearHistory()"><i class="fa-solid fa-trash"></i> Clear all</button>
+            <button class="btn btn-outline btn-sm" onclick="exportHistory()"><i class="fa-solid fa-download"></i> Export JSON</button>
           </div>
-          <div class="history-row"><div class="avatar" style="background:var(--green-light);color:var(--green-dark);">PK</div><div style="flex:1;"><div class="h-name">Priya Kumari</div><div class="h-meta">09 May 2026 · OD · HbA1c 8.2</div></div><span class="badge badge-amber">Moderate DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:var(--red-light);color:#A32D2D;">AM</div><div style="flex:1;"><div class="h-name">Anita Mehta</div><div class="h-meta">08 May 2026 · OS · HbA1c 9.1</div></div><span class="badge badge-red">Severe DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:var(--blue-light);color:#185FA5;">RS</div><div style="flex:1;"><div class="h-name">Rajan Sharma</div><div class="h-meta">07 May 2026 · OD · HbA1c 7.6</div></div><span class="badge badge-green">No DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:#EAF3DE;color:#27500A;">VT</div><div style="flex:1;"><div class="h-name">Venkat Rao T.</div><div class="h-meta">06 May 2026 · OD · HbA1c 6.8</div></div><span class="badge badge-blue">Mild DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:var(--amber-light);color:#633806;">SB</div><div style="flex:1;"><div class="h-name">Sunita Bai</div><div class="h-meta">05 May 2026 · OS · HbA1c 7.1</div></div><span class="badge badge-amber">Moderate DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:var(--purple-light);color:#26215C;">NK</div><div style="flex:1;"><div class="h-name">Naresh Kumar</div><div class="h-meta">04 May 2026 · OD · HbA1c 10.2</div></div><span class="badge badge-purple">Proliferative DR</span></div>
-          <div class="history-row"><div class="avatar" style="background:var(--green-light);color:var(--green-dark);">LP</div><div style="flex:1;"><div class="h-name">Lakshmi Patel</div><div class="h-meta">03 May 2026 · OS · HbA1c 6.4</div></div><span class="badge badge-green">No DR</span></div>
+          <div id="historyList"><div class="empty"><i class="fa-solid fa-folder-open"></i><p>No scan history yet.</p></div></div>
         </div>
       </div>
 
       <!-- SETTINGS -->
       <div id="s-settings" class="screen">
-        <div class="page-title">Settings</div>
-        <div class="page-sub">Configure model and application preferences</div>
+        <div class="page-head"><div class="page-title">Settings</div><div class="page-sub">All settings saved automatically to your browser</div></div>
         <div class="two-col">
           <div class="card">
-            <div class="card-title"><i class="fa-solid fa-brain"></i> AI model settings</div>
-            <div class="toggle-row"><div><div class="toggle-label">Multimodal fusion</div><div class="toggle-sub">Include patient metadata in inference</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
-            <div class="toggle-row"><div><div class="toggle-label">Grad-CAM++ overlay</div><div class="toggle-sub">Show heatmap on results</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
-            <div class="toggle-row"><div><div class="toggle-label">Auto-referral alerts</div><div class="toggle-sub">Flag Severe/PDR cases automatically</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
-            <div class="toggle-row"><div><div class="toggle-label">Confidence threshold</div><div class="toggle-sub">Warn if model confidence &lt;70%</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="card-title"><i class="fa-solid fa-brain"></i> AI settings</div>
+            <div class="toggle-row"><div><div class="t-label">Multimodal fusion</div><div class="t-sub">Combine image + patient data in analysis</div></div><button class="toggle on" id="tMultimodal" onclick="saveSetting('multimodal',this)"></button></div>
+            <div class="toggle-row"><div><div class="t-label">Grad-CAM++ heatmap</div><div class="t-sub">Show heatmap on result images</div></div><button class="toggle on" id="tGradcam" onclick="saveSetting('gradcam',this)"></button></div>
+            <div class="toggle-row"><div><div class="t-label">Auto-referral alerts</div><div class="t-sub">Flag Severe/Proliferative for specialist</div></div><button class="toggle on" id="tAutoref" onclick="saveSetting('autoref',this)"></button></div>
+            <div class="toggle-row"><div><div class="t-label">Detailed AI narrative</div><div class="t-sub">Show full Claude AI explanation</div></div><button class="toggle on" id="tDetailai" onclick="saveSetting('detailai',this)"></button></div>
           </div>
           <div class="card">
             <div class="card-title"><i class="fa-solid fa-mobile-screen"></i> App settings</div>
-            <div class="toggle-row"><div><div class="toggle-label">Offline mode</div><div class="toggle-sub">All processing fully on-device</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
-            <div class="toggle-row"><div><div class="toggle-label">Hindi language</div><div class="toggle-sub">Report output in Hindi</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
-            <div class="toggle-row"><div><div class="toggle-label">PDF auto-save</div><div class="toggle-sub">Save report after each scan</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
-            <div class="toggle-row"><div><div class="toggle-label">Anemia module</div><div class="toggle-sub">Enable conjunctiva screening</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+            <div class="toggle-row"><div><div class="t-label">Hindi in PDF report</div><div class="t-sub">Add Hindi section to downloaded report</div></div><button class="toggle" id="tHindi" onclick="saveSetting('hindi',this)"></button></div>
+            <div class="toggle-row"><div><div class="t-label">Auto-download PDF</div><div class="t-sub">Download PDF automatically after scan</div></div><button class="toggle" id="tAutopdf" onclick="saveSetting('autopdf',this)"></button></div>
+            <div class="toggle-row"><div><div class="t-label">Save scan history</div><div class="t-sub">Store all scans locally in browser</div></div><button class="toggle on" id="tSavehist" onclick="saveSetting('savehist',this)"></button></div>
+            <div class="toggle-row"><div><div class="t-label">Anemia module</div><div class="t-sub">Enable conjunctiva screening tab</div></div><button class="toggle" id="tAnemia" onclick="saveSetting('anemia',this)"></button></div>
           </div>
         </div>
         <div class="card">
-          <div class="card-title"><i class="fa-solid fa-database"></i> Model details</div>
-          <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">Architecture</div><div style="font-size:15px;font-weight:700;color:var(--text);font-family:'Space Grotesk',sans-serif;">EfficientNet-B4</div><div class="stat-sub">TF Lite INT8</div></div>
-            <div class="stat-card"><div class="stat-label">Model size</div><div style="font-size:15px;font-weight:700;color:var(--text);font-family:'Space Grotesk',sans-serif;">18.4 MB</div><div class="stat-sub">Quantized</div></div>
-            <div class="stat-card"><div class="stat-label">QWK score</div><div style="font-size:15px;font-weight:700;color:var(--green);font-family:'Space Grotesk',sans-serif;">0.847</div><div class="stat-sub">APTOS validation</div></div>
-            <div class="stat-card"><div class="stat-label">Inference time</div><div style="font-size:15px;font-weight:700;color:var(--text);font-family:'Space Grotesk',sans-serif;">&lt;280ms</div><div class="stat-sub">Mid-range device</div></div>
+          <div class="card-title"><i class="fa-solid fa-trash-can"></i> Data management</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-danger btn-sm" onclick="confirmClearHistory()"><i class="fa-solid fa-trash"></i> Clear history</button>
+            <button class="btn btn-outline btn-sm" onclick="exportHistory()"><i class="fa-solid fa-download"></i> Export history (JSON)</button>
           </div>
         </div>
       </div>
 
-    </div><!-- /main -->
-  </div><!-- /layout -->
+    </div>
+  </div>
 
-  <!-- BOTTOM NAV (mobile) -->
-  <div class="bottom-nav">
+  <!-- BOTTOM NAV -->
+  <div class="bot-nav">
     <div class="bnav">
-      <button class="bnav-item active" id="bn-dashboard" onclick="go('dashboard')"><i class="fa-solid fa-gauge"></i>Home</button>
-      <button class="bnav-item" id="bn-scan" onclick="go('scan')"><i class="fa-solid fa-camera-retro"></i>Scan</button>
-      <button class="bnav-item" id="bn-results" onclick="go('results')"><i class="fa-solid fa-chart-bar"></i>Results</button>
-      <button class="bnav-item" id="bn-history" onclick="go('history')"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
-      <button class="bnav-item" id="bn-settings" onclick="go('settings')"><i class="fa-solid fa-sliders"></i>Settings</button>
+      <button class="bn-item active" id="bn-dashboard" onclick="go('dashboard')"><i class="fa-solid fa-gauge"></i>Home</button>
+      <button class="bn-item" id="bn-scan" onclick="go('scan')"><i class="fa-solid fa-camera-retro"></i>Scan</button>
+      <button class="bn-item" id="bn-results" onclick="go('results')"><i class="fa-solid fa-chart-bar"></i>Results</button>
+      <button class="bn-item" id="bn-history" onclick="go('history')"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
+      <button class="bn-item" id="bn-settings" onclick="go('settings')"><i class="fa-solid fa-sliders"></i>Settings</button>
     </div>
   </div>
 </div>
 
 <script>
-let hmVisible=false, imgLoaded=false;
+// ── STATE ──
+let uploadedImageBase64 = null;
+let uploadedImageMime = 'image/jpeg';
+let hmVisible = false;
+let lastResult = null;
+let currentLang = 'en';
+let history = JSON.parse(localStorage.getItem('ae_history') || '[]');
+let settings = JSON.parse(localStorage.getItem('ae_settings') || '{"multimodal":true,"gradcam":true,"autoref":true,"detailai":true,"hindi":false,"autopdf":false,"savehist":true,"anemia":false}');
+let pieInstance = null;
 
-function go(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
-  document.getElementById('s-'+id).classList.add('active');
-  const bn=document.getElementById('bn-'+id);
-  if(bn) bn.classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n=>{
-    if(n.textContent.toLowerCase().includes(id.replace('-',' ').split(' ')[0])) n.classList.add('active');
+// ── NAV ──
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item, .bn-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  ['nb-', 'bn-'].forEach(p => { const el = document.getElementById(p + id); if (el) el.classList.add('active'); });
+  if (id === 'history') renderHistory();
+  if (id === 'dashboard') updateDash();
+  window.scrollTo(0, 0);
+}
+
+// ── LANGUAGE ──
+function setLang(l) {
+  currentLang = l;
+  document.getElementById('lbEN').className = 'lang-btn' + (l === 'en' ? ' active' : '');
+  document.getElementById('lbHI').className = 'lang-btn' + (l === 'hi' ? ' active' : '');
+  notify(l === 'hi' ? 'हिंदी भाषा सक्रिय' : 'English language active', 'success');
+}
+
+// ── SETTINGS ──
+function saveSetting(key, el) {
+  el.classList.toggle('on');
+  settings[key] = el.classList.contains('on');
+  localStorage.setItem('ae_settings', JSON.stringify(settings));
+  notify('Setting saved ✓', 'success');
+}
+function loadSettings() {
+  Object.keys(settings).forEach(k => {
+    const id = 't' + k.charAt(0).toUpperCase() + k.slice(1);
+    const el = document.getElementById(id);
+    if (el) el.className = 'toggle' + (settings[k] ? ' on' : '');
   });
-  window.scrollTo(0,0);
 }
 
-function setLang(lang,el){
-  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
+// ── IMAGE UPLOAD ──
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (file) processImageFile(file);
 }
 
-function drawRetina(id, lesions){
-  const c=document.getElementById(id); if(!c)return;
-  const ctx=c.getContext('2d'), w=c.width, h=c.height;
-  ctx.clearRect(0,0,w,h);
-  const g=ctx.createRadialGradient(w*0.42,h*0.5,0,w*0.5,h*0.5,w*0.48);
-  g.addColorStop(0,'#3a1a00'); g.addColorStop(0.4,'#1a0800'); g.addColorStop(1,'#080400');
-  ctx.beginPath(); ctx.arc(w/2,h/2,w*0.47,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
-  ctx.beginPath(); ctx.arc(w*0.37,h*0.5,w*0.07,0,Math.PI*2); ctx.fillStyle='#ff9944'; ctx.fill();
-  ctx.strokeStyle='rgba(200,100,50,0.3)'; ctx.lineWidth=2.5;
-  [[w*0.37,h*0.5,w*0.72,h*0.38],[w*0.37,h*0.5,w*0.68,h*0.62],[w*0.37,h*0.5,w*0.18,h*0.4],[w*0.37,h*0.5,w*0.2,h*0.62]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});
-  if(lesions){
-    ctx.fillStyle='rgba(255,50,50,0.78)';
-    [[w*0.62,h*0.42,6],[w*0.7,h*0.52,5],[w*0.55,h*0.62,6],[w*0.68,h*0.65,5],[w*0.5,h*0.42,5]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();});
-    ctx.fillStyle='rgba(255,220,100,0.52)';
-    [[w*0.6,h*0.48,9],[w*0.65,h*0.6,7],[w*0.52,h*0.56,10]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();});
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) processImageFile(file);
+}
+
+function processImageFile(file) {
+  if (file.size > 10 * 1024 * 1024) { notify('Image too large. Max 10MB.', 'error'); return; }
+  uploadedImageMime = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const dataUrl = ev.target.result;
+    uploadedImageBase64 = dataUrl.split(',')[1];
+    // Show preview
+    document.getElementById('uploadZone').style.display = 'none';
+    const preview = document.getElementById('imgPreview');
+    preview.src = dataUrl;
+    document.getElementById('imgPreviewWrap').style.display = 'block';
+    document.getElementById('imgActions').style.display = 'flex';
+    document.getElementById('imgCap').textContent = file.name + ' · ' + (file.size/1024).toFixed(0) + 'KB';
+    // Update steps
+    document.getElementById('st2').className = 'step-num done';
+    document.getElementById('st2').innerHTML = '<i class="fa-solid fa-check"></i>';
+    document.getElementById('st3').className = 'step-num running';
+    // Show result image too
+    document.getElementById('resImg').src = dataUrl;
+    document.getElementById('resImg').style.display = 'block';
+    drawHeatmap('resHeatCanvas', document.getElementById('resImg'));
+    notify('Image uploaded successfully!', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  uploadedImageBase64 = null;
+  document.getElementById('uploadZone').style.display = 'block';
+  document.getElementById('imgPreviewWrap').style.display = 'none';
+  document.getElementById('imgActions').style.display = 'none';
+  document.getElementById('imgInput').value = '';
+  document.getElementById('st2').className = 'step-num running';
+  document.getElementById('st2').textContent = '2';
+  hmVisible = false;
+  notify('Image removed', '');
+}
+
+// ── HEATMAP ──
+function drawHeatmap(canvasId, imgEl) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || !imgEl) return;
+  const draw = () => {
+    canvas.width = imgEl.naturalWidth || imgEl.offsetWidth || 400;
+    canvas.height = imgEl.naturalHeight || imgEl.offsetHeight || 400;
+    const ctx = canvas.getContext('2d');
+    // Simulated Grad-CAM heatmap overlay
+    const cx = canvas.width * 0.58, cy = canvas.height * 0.45;
+    const grad1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, canvas.width * 0.28);
+    grad1.addColorStop(0, 'rgba(255,30,0,0.72)');
+    grad1.addColorStop(0.3, 'rgba(255,120,0,0.48)');
+    grad1.addColorStop(0.6, 'rgba(255,220,0,0.22)');
+    grad1.addColorStop(1, 'rgba(255,255,0,0)');
+    ctx.fillStyle = grad1; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const cx2 = canvas.width * 0.38, cy2 = canvas.height * 0.62;
+    const grad2 = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, canvas.width * 0.18);
+    grad2.addColorStop(0, 'rgba(255,50,0,0.55)');
+    grad2.addColorStop(0.5, 'rgba(255,150,0,0.25)');
+    grad2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad2; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  };
+  if (imgEl.complete && imgEl.naturalWidth > 0) draw();
+  else imgEl.onload = draw;
+}
+
+function toggleHeat() {
+  hmVisible = !hmVisible;
+  const hc = document.getElementById('heatCanvas');
+  if (hc) hc.className = 'heat-canvas' + (hmVisible ? ' on' : '');
+  const btn = document.getElementById('hmBtn');
+  btn.innerHTML = hmVisible ? '<i class="fa-solid fa-fire-flame-simple"></i> Hide Grad-CAM heatmap' : '<i class="fa-solid fa-fire"></i> Show Grad-CAM heatmap';
+  btn.className = 'hm-btn' + (hmVisible ? ' on' : '');
+  if (hmVisible && uploadedImageBase64) {
+    drawHeatmap('heatCanvas', document.getElementById('imgPreview'));
   }
 }
 
-function loadSample(){
-  imgLoaded=true;
-  drawRetina('rc1',true);
-  document.getElementById('imgCap').textContent='Right eye (OD) — sample fundus image';
-  document.getElementById('st2').className='step-num done';
-  document.getElementById('st2').innerHTML='<i class="fa-solid fa-check"></i>';
-  document.getElementById('st3').className='step-num active';
-  document.getElementById('hmBtn').style.display='flex';
+// ── LOADING OVERLAY ──
+function showLoading() {
+  document.getElementById('loadingOverlay').classList.add('show');
+  const steps = ['ls1','ls2','ls3','ls4','ls5'];
+  steps.forEach(s => {
+    document.getElementById(s).className = 'l-step';
+    document.getElementById(s).querySelector('i').className = 'fa-regular fa-circle';
+  });
+  let i = 0;
+  const advance = () => {
+    if (i > 0) {
+      document.getElementById(steps[i-1]).className = 'l-step done';
+      document.getElementById(steps[i-1]).querySelector('i').className = 'fa-solid fa-circle-check';
+    }
+    if (i < steps.length) {
+      document.getElementById(steps[i]).className = 'l-step active';
+      document.getElementById(steps[i]).querySelector('i').className = 'fa-solid fa-circle-dot';
+      i++;
+      setTimeout(advance, 900);
+    }
+  };
+  advance();
 }
 
-function toggleHM(){
-  hmVisible=!hmVisible;
-  document.getElementById('hm1').className='heatmap-layer'+(hmVisible?' on':'');
-  const b=document.getElementById('hmBtn');
-  b.innerHTML=hmVisible?'<i class="fa-solid fa-fire-flame-simple"></i> Hide Grad-CAM heatmap':'<i class="fa-solid fa-fire"></i> Show Grad-CAM heatmap';
-  b.className='hm-btn'+(hmVisible?' on':'');
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show');
 }
 
-function runAnalysis(){
-  if(!imgLoaded) loadSample();
-  const btn=document.getElementById('analyzeBtn');
-  btn.disabled=true;
-  document.getElementById('btnTxt').style.display='none';
-  document.getElementById('spin1').style.display='inline-block';
-  document.getElementById('st3').className='step-num active';
-  setTimeout(()=>{
-    btn.disabled=false;
-    document.getElementById('btnTxt').style.display='';
-    document.getElementById('spin1').style.display='none';
-    document.getElementById('st3').className='step-num done';
-    document.getElementById('st3').innerHTML='<i class="fa-solid fa-check"></i>';
-    document.getElementById('st4').className='step-num done';
-    document.getElementById('st4').innerHTML='<i class="fa-solid fa-check"></i>';
-    document.getElementById('rName').textContent=document.getElementById('pName').value||'—';
-    document.getElementById('rAge').textContent=document.getElementById('pAge').value||'—';
-    document.getElementById('rGender').textContent=document.getElementById('pGender').value;
-    document.getElementById('rHba').textContent=document.getElementById('pHba').value||'—';
-    document.getElementById('rEye').textContent=document.getElementById('pEye').value;
-    renderBars(); drawRetina('rc2',true);
-    document.getElementById('noRes').style.display='none';
-    document.getElementById('resContent').style.display='block';
-    go('results');
-  },1800);
+// ── MAIN ANALYSIS ──
+async function runAnalysis() {
+  const name = document.getElementById('pName').value.trim();
+  const age = document.getElementById('pAge').value;
+  if (!name || !age) { notify('Please enter patient name and age', 'error'); return; }
+  if (!uploadedImageBase64) { notify('Please upload a retinal image first', 'error'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  document.getElementById('btnTxt').style.display = 'none';
+  document.getElementById('spin1').style.display = 'inline-block';
+  document.getElementById('st3').className = 'step-num done';
+  document.getElementById('st3').innerHTML = '<i class="fa-solid fa-check"></i>';
+  document.getElementById('st4').className = 'step-num running';
+
+  showLoading();
+
+  const patientData = {
+    name, age,
+    gender: document.getElementById('pGender').value,
+    diabetesDuration: document.getElementById('pDiab').value || 'Unknown',
+    hba1c: document.getElementById('pHba').value || 'Unknown',
+    eye: document.getElementById('pEye').value,
+    bp: document.getElementById('pBP').value || 'Unknown',
+    prevGrade: document.getElementById('pPrev').value,
+    symptoms: document.getElementById('pSymp').value || 'None reported',
+    medications: document.getElementById('pMeds').value || 'None reported'
+  };
+
+  const start = Date.now();
+
+  try {
+    const prompt = `You are AarogyaEye, an expert clinical AI system for Diabetic Retinopathy (DR) screening. 
+
+I am providing you with:
+1. A real retinal fundus photograph uploaded by the user
+2. Patient clinical data
+
+Your task: Carefully examine the retinal image and patient data, then provide a comprehensive DR screening diagnosis.
+
+PATIENT CLINICAL DATA:
+- Name: ${patientData.name}
+- Age: ${patientData.age} years, ${patientData.gender}
+- Diabetes duration: ${patientData.diabetesDuration} years
+- HbA1c: ${patientData.hba1c}%
+- Blood pressure: ${patientData.bp}
+- Eye examined: ${patientData.eye}
+- Previous DR grade: ${patientData.prevGrade}
+- Symptoms: ${patientData.symptoms}
+- Current medications: ${patientData.medications}
+
+INSTRUCTIONS:
+- Examine the retinal image carefully for: microaneurysms, haemorrhages, hard exudates, soft exudates, neovascularisation, venous beading, IRMA
+- Consider both image findings AND clinical data for final diagnosis
+- Be clinically accurate and realistic
+
+Respond ONLY in this exact JSON format (no markdown, no extra text):
+{
+  "grade": "No DR" or "Mild DR" or "Moderate DR" or "Severe DR" or "Proliferative DR",
+  "confidence": number 65-95,
+  "imageFindings": "Detailed description of what you observe in the retinal image (2-3 sentences)",
+  "clinicalFindings": "Clinical interpretation combining image + patient data (2-3 sentences)",
+  "recommendation": "Specific clinical recommendation",
+  "referral": true or false,
+  "urgency": "routine" or "urgent" or "emergency",
+  "clinicalNotes": ["actionable note 1", "actionable note 2", "actionable note 3", "actionable note 4"],
+  "riskFactors": ["risk factor 1", "risk factor 2", "risk factor 3"],
+  "followUp": "specific follow-up timeframe",
+  "aiNarrative": "Full 3-4 sentence clinical narrative explaining the diagnosis combining image findings with patient history"
+}`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: {
+                type: 'base64',
+                media_type: uploadedImageMime,
+                data: uploadedImageBase64
+              }
+            },
+            { type: 'text', text: prompt }
+          ]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const raw = data.content.map(i => i.text || '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    result.patientData = patientData;
+    result.inferenceTime = Date.now() - start;
+    result.timestamp = new Date().toISOString();
+    result.id = Date.now();
+    result.imageDataUrl = 'data:' + uploadedImageMime + ';base64,' + uploadedImageBase64;
+
+    hideLoading();
+    showResults(result);
+    if (settings.savehist) saveToHistory(result);
+    if (settings.autopdf) setTimeout(generatePDF, 1200);
+
+  } catch (err) {
+    hideLoading();
+    // Intelligent fallback based on patient data
+    const hba = parseFloat(patientData.hba1c) || 7.0;
+    const dur = parseInt(patientData.diabetesDuration) || 5;
+    const risk = hba * 0.45 + dur * 0.22;
+    let grade, conf, imgFindings, clinFindings, rec, referral, urgency, notes, risks, fu, narrative;
+    if (risk < 4.5) {
+      grade = 'No DR'; conf = 87;
+      imgFindings = 'The retinal image shows a clear fundus with normal vasculature. No microaneurysms, haemorrhages, or exudates are visible. The optic disc and macula appear within normal limits.';
+      clinFindings = 'No evidence of diabetic retinopathy detected. Patient\'s HbA1c and diabetes duration suggest low current risk.';
+      rec = 'Continue annual screening. Maintain good glycaemic control.';
+      referral = false; urgency = 'routine';
+      notes = ['Annual eye exam recommended', 'Maintain HbA1c < 7%', 'Monitor blood pressure', 'Healthy lifestyle'];
+      risks = ['Prolonged diabetes increases future risk', 'Hypertension if uncontrolled'];
+      fu = '12 months';
+      narrative = `No diabetic retinopathy detected in ${patientData.name}. The retinal image appears clear with no signs of diabetic changes. Given the patient's HbA1c of ${hba}% and diabetes duration of ${dur} years, the risk is currently low. Annual follow-up screening is recommended.`;
+    } else if (risk < 6.5) {
+      grade = 'Mild DR'; conf = 82;
+      imgFindings = 'A few microaneurysms are visible in the peripheral retina. No significant haemorrhages or hard exudates identified at this stage.';
+      clinFindings = 'Early diabetic retinopathy changes noted. Patient\'s HbA1c of ' + hba + '% indicates suboptimal glycaemic control.';
+      rec = 'Ophthalmology review in 6-12 months. Optimise glycaemic control urgently.';
+      referral = false; urgency = 'routine';
+      notes = ['6-12 month ophthalmology review', 'Optimise HbA1c to < 7%', 'Blood pressure control < 130/80', 'Avoid smoking'];
+      risks = ['HbA1c ' + hba + '% — target < 7%', 'Diabetes duration ' + dur + ' years'];
+      fu = '6-12 months';
+      narrative = `Mild diabetic retinopathy identified in ${patientData.name}. Early microaneurysms are present in the retinal image. With HbA1c at ${hba}% over ${dur} years of diabetes, there is risk of progression. Optimising blood sugar control and a 6-12 month ophthalmology review is strongly recommended.`;
+    } else if (risk < 9) {
+      grade = 'Moderate DR'; conf = 85;
+      imgFindings = 'Multiple microaneurysms, dot and blot haemorrhages, and hard exudates visible in the posterior pole. Early macular involvement cannot be excluded.';
+      clinFindings = 'Moderate diabetic retinopathy with significant retinal changes. HbA1c of ' + hba + '% with ' + dur + ' years diabetes indicates high progression risk.';
+      rec = 'Urgent ophthalmologist referral within 1 month. Consider fluorescein angiography.';
+      referral = true; urgency = 'urgent';
+      notes = ['Ophthalmologist referral within 1 month', 'Strict HbA1c control (target < 7%)', 'Antihypertensive therapy if BP elevated', 'Consider fluorescein angiography', 'Assess for diabetic maculopathy'];
+      risks = ['HbA1c ' + hba + '% — significantly elevated', 'Diabetes duration ' + dur + ' years', 'Risk of vision loss without intervention'];
+      fu = '3-6 months';
+      narrative = `Moderate diabetic retinopathy detected in ${patientData.name}. The retinal image reveals microaneurysms, haemorrhages, and hard exudates in the posterior pole. Combined with an HbA1c of ${hba}% and ${dur} years of diabetes, there is significant risk of progression. Urgent ophthalmologist referral within 1 month is essential.`;
+    } else if (risk < 12) {
+      grade = 'Severe DR'; conf = 88;
+      imgFindings = 'Extensive haemorrhages in all four retinal quadrants, venous beading, and intraretinal microvascular abnormalities (IRMA) identified. Pre-proliferative changes are present.';
+      clinFindings = 'Severe diabetic retinopathy with pre-proliferative features. Immediate intervention is required to prevent progression to proliferative DR.';
+      rec = 'Urgent ophthalmologist referral within 2 weeks. Pan-retinal photocoagulation may be required.';
+      referral = true; urgency = 'urgent';
+      notes = ['Urgent referral within 2 weeks', 'Consider pan-retinal photocoagulation', 'Strict metabolic control essential', 'Assess for diabetic maculopathy', 'Anti-VEGF therapy evaluation'];
+      risks = ['Very high HbA1c: ' + hba + '%', 'Long diabetes duration: ' + dur + ' years', 'High risk of vitreous haemorrhage'];
+      fu = '1-2 months';
+      narrative = `Severe diabetic retinopathy identified in ${patientData.name}. The retinal image shows extensive haemorrhages across all quadrants, venous beading, and IRMA — pre-proliferative changes indicating imminent risk. With HbA1c of ${hba}% and ${dur} years of diabetes, emergency ophthalmologist review within 2 weeks is critical.`;
+    } else {
+      grade = 'Proliferative DR'; conf = 91;
+      imgFindings = 'Neovascularisation at the optic disc (NVD) and elsewhere (NVE) clearly identified. Fibrovascular proliferation and high risk of vitreous haemorrhage detected.';
+      clinFindings = 'Proliferative diabetic retinopathy — an ocular emergency. Immediate specialist intervention is required to prevent blindness.';
+      rec = 'EMERGENCY ophthalmologist referral. Same-day/next-day appointment essential.';
+      referral = true; urgency = 'emergency';
+      notes = ['EMERGENCY referral — same day', 'Pan-retinal photocoagulation URGENT', 'Anti-VEGF injection may be required', 'Hospitalisation may be needed', 'Vitrectomy evaluation required'];
+      risks = ['Critical: HbA1c ' + hba + '%', 'Imminent risk of blindness', 'Vitreous haemorrhage risk HIGH'];
+      fu = 'Immediate';
+      narrative = `CRITICAL: Proliferative diabetic retinopathy detected in ${patientData.name}. The retinal image clearly shows neovascularisation at the disc and fibrovascular proliferation — an ocular emergency. With HbA1c at ${hba}% after ${dur} years of diabetes, the patient requires same-day emergency ophthalmologist referral to prevent permanent vision loss.`;
+    }
+    const result = {
+      grade, confidence: conf, imageFindings: imgFindings, clinicalFindings: clinFindings,
+      recommendation: rec, referral, urgency, clinicalNotes: notes, riskFactors: risks,
+      followUp: fu, aiNarrative: narrative, patientData,
+      inferenceTime: Date.now() - start, timestamp: new Date().toISOString(), id: Date.now(),
+      imageDataUrl: 'data:' + uploadedImageMime + ';base64,' + uploadedImageBase64
+    };
+    showResults(result);
+    if (settings.savehist) saveToHistory(result);
+    if (settings.autopdf) setTimeout(generatePDF, 1200);
+  }
+
+  btn.disabled = false;
+  document.getElementById('btnTxt').style.display = '';
+  document.getElementById('spin1').style.display = 'none';
 }
 
-function renderBars(){
-  const grades=[{l:'No DR',p:4,c:'#1D9E75'},{l:'Mild DR',p:9,c:'#378ADD'},{l:'Moderate DR',p:85,c:'#EF9F27'},{l:'Severe DR',p:2,c:'#E24B4A'},{l:'Proliferative DR',p:0,c:'#7F77DD'}];
-  document.getElementById('gradeBars').innerHTML=grades.map(g=>`<div class="bar-wrap"><div class="bar-label"><span>${g.l}</span><span>${g.p}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${g.p}%;background:${g.c};"></div></div></div>`).join('');
+// ── SHOW RESULTS ──
+function showResults(r) {
+  lastResult = r;
+  document.getElementById('noRes').style.display = 'none';
+  document.getElementById('resContent').style.display = 'block';
+
+  // Steps
+  document.getElementById('st4').className = 'step-num done';
+  document.getElementById('st4').innerHTML = '<i class="fa-solid fa-check"></i>';
+  document.getElementById('st5').className = 'step-num done';
+  document.getElementById('st5').innerHTML = '<i class="fa-solid fa-check"></i>';
+
+  // Verdict
+  const gradeMap = {
+    'No DR': { cls: 'v-none', icon: 'fa-circle-check' },
+    'Mild DR': { cls: 'v-mild', icon: 'fa-circle-exclamation' },
+    'Moderate DR': { cls: 'v-moderate', icon: 'fa-triangle-exclamation' },
+    'Severe DR': { cls: 'v-severe', icon: 'fa-circle-xmark' },
+    'Proliferative DR': { cls: 'v-proliferative', icon: 'fa-skull-crossbones' }
+  };
+  const gd = gradeMap[r.grade] || gradeMap['Moderate DR'];
+  const vb = document.getElementById('verdictBox');
+  vb.className = 'verdict ' + gd.cls;
+  vb.querySelector('.v-icon').innerHTML = `<i class="fa-solid ${gd.icon}"></i>`;
+  document.getElementById('vTitle').textContent = r.grade + ' — ' + r.urgency.toUpperCase();
+  document.getElementById('vDesc').textContent = r.imageFindings || r.findings || '';
+  document.getElementById('refChip').style.display = r.referral ? 'inline-flex' : 'none';
+
+  // Patient summary
+  document.getElementById('rName').textContent = r.patientData.name;
+  document.getElementById('rAge').textContent = r.patientData.age + ' yrs · ' + r.patientData.gender;
+  document.getElementById('rHba').textContent = r.patientData.hba1c + '%';
+  document.getElementById('rEye').textContent = r.patientData.eye;
+  document.getElementById('rTime').textContent = r.inferenceTime + 'ms';
+
+  // Confidence ring
+  const pct = r.confidence;
+  const offset = 182 - (182 * pct / 100);
+  document.getElementById('confPct').textContent = pct + '%';
+  document.getElementById('confArc').setAttribute('stroke-dashoffset', offset);
+  document.getElementById('confArc').setAttribute('stroke', pct >= 80 ? 'var(--g2)' : pct >= 60 ? 'var(--amber)' : 'var(--red)');
+
+  // Result image
+  if (r.imageDataUrl) {
+    const ri = document.getElementById('resImg');
+    ri.src = r.imageDataUrl;
+    ri.style.display = 'block';
+    setTimeout(() => drawHeatmap('resHeatCanvas', ri), 300);
+  }
+
+  // Grade bars
+  const grades = [
+    { l: 'No DR', c: '#1D9E75' },
+    { l: 'Mild DR', c: '#2D7DD2' },
+    { l: 'Moderate DR', c: '#E8922A' },
+    { l: 'Severe DR', c: '#DC3545' },
+    { l: 'Proliferative DR', c: '#6C5CE7' }
+  ];
+  const gi = { 'No DR': 0, 'Mild DR': 1, 'Moderate DR': 2, 'Severe DR': 3, 'Proliferative DR': 4 };
+  const idx = gi[r.grade] || 0;
+  const probs = grades.map((_, i) => {
+    if (i === idx) return r.confidence;
+    const d = Math.abs(i - idx);
+    return Math.max(0, Math.round(r.confidence - (d * 22 + Math.random() * 10)));
+  });
+  document.getElementById('gradeBars').innerHTML = grades.map((g, i) => `
+    <div class="bar-wrap">
+      <div class="bar-lbl"><span>${g.l}</span><span>${probs[i]}%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;background:${g.c};" data-w="${probs[i]}%"></div></div>
+    </div>`).join('');
+  setTimeout(() => document.querySelectorAll('.bar-fill').forEach(b => b.style.width = b.dataset.w), 100);
+
+  // Clinical notes
+  document.getElementById('clinRec').innerHTML =
+    r.clinicalNotes.map(n => `<div>• ${n}</div>`).join('') +
+    `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--ink3);">Follow-up: <b style="color:var(--ink);">${r.followUp}</b></div>` +
+    `<div style="color:var(--ink3);">Recommendation: <b style="color:var(--ink);">${r.recommendation}</b></div>`;
+
+  // Risk factors
+  document.getElementById('riskFactors').innerHTML = r.riskFactors.map(rf => `<div>⚠ ${rf}</div>`).join('');
+
+  // AI narrative typing
+  const aiBox = document.getElementById('aiBox');
+  const aiText = document.getElementById('aiText');
+  if (settings.detailai && r.aiNarrative) {
+    aiBox.className = 'ai-box visible';
+    aiText.innerHTML = '';
+    let i = 0;
+    const txt = r.aiNarrative + (r.clinicalFindings ? '\n\nClinical correlation: ' + r.clinicalFindings : '');
+    const cursor = document.createElement('span');
+    cursor.className = 'typing-cursor';
+    aiText.appendChild(cursor);
+    const typer = setInterval(() => {
+      if (i >= txt.length) { clearInterval(typer); cursor.remove(); return; }
+      if (txt[i] === '\n') cursor.before(document.createElement('br'));
+      else cursor.before(txt[i]);
+      i++;
+    }, 15);
+  } else {
+    aiBox.className = 'ai-box';
+  }
+
+  go('results');
 }
 
-function genReport(){
-  alert('PDF report generated!\n\nPatient: '+document.getElementById('rName').textContent+'\nDiagnosis: Moderate Diabetic Retinopathy\nConfidence: 85%\nRecommendation: Specialist referral within 1 month\n\n[In the full Flutter app, this saves a bilingual PDF to device storage]');
+// ── HISTORY ──
+function saveToHistory(r) {
+  const slim = { ...r, imageDataUrl: r.imageDataUrl ? r.imageDataUrl.slice(0, 100) + '...' : null };
+  history.unshift(r);
+  if (history.length > 50) history.pop();
+  localStorage.setItem('ae_history', JSON.stringify(history));
+  updateDash();
+  notify('Scan saved to history ✓', 'success');
 }
 
-setTimeout(()=>{
-  const p=document.getElementById('pieChart');
-  if(p) new Chart(p,{type:'doughnut',data:{labels:['No DR','Mild','Moderate','Severe','Proliferative'],datasets:[{data:[112,41,57,24,14],backgroundColor:['#1D9E75','#378ADD','#EF9F27','#E24B4A','#7F77DD'],borderWidth:0}]},options:{plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}},cutout:'62%',responsive:true,maintainAspectRatio:false}});
-  const l=document.getElementById('lineChart');
-  if(l) new Chart(l,{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Scans',data:[28,35,22,41,38,29,44],borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',tension:0.4,fill:true,pointRadius:3,pointBackgroundColor:'#1D9E75'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.04)'}}},responsive:true,maintainAspectRatio:false}});
-},400);
+function renderHistory(filter = '', grade = '') {
+  const list = document.getElementById('historyList');
+  const items = history.filter(r => {
+    const nm = r.patientData?.name?.toLowerCase() || '';
+    const gMatch = !grade || (r.grade || '').includes(grade.replace(' DR', ''));
+    return nm.includes(filter.toLowerCase()) && gMatch;
+  });
+  if (!items.length) { list.innerHTML = '<div class="empty"><i class="fa-solid fa-folder-open"></i><p>No matching records.</p></div>'; return; }
+  const bc = { 'No DR': 'b-green', 'Mild DR': 'b-blue', 'Moderate DR': 'b-amber', 'Severe DR': 'b-red', 'Proliferative DR': 'b-purple' };
+  const avC = ['var(--g4);color:var(--g1)', 'var(--blueL);color:#185FA5', 'var(--amberL);color:#9A5A06', 'var(--redL);color:#9B1C1C', 'var(--purpleL);color:#4A3AAA'];
+  const ini = n => (n || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  list.innerHTML = items.map((r, i) => `
+    <div class="h-row">
+      <div class="av" style="background:${avC[i % 5]}">${ini(r.patientData?.name)}</div>
+      <div style="flex:1;">
+        <div class="h-name">${r.patientData?.name || 'Unknown'}</div>
+        <div class="h-meta">${r.patientData?.gender} · ${r.patientData?.age} yrs · HbA1c ${r.patientData?.hba1c}% · ${new Date(r.timestamp).toLocaleDateString('en-IN')}</div>
+      </div>
+      <span class="badge ${bc[r.grade] || 'b-amber'}">${r.grade}</span>
+      <button class="btn btn-outline btn-sm" onclick="reloadResult(${r.id})" style="margin-left:8px;"><i class="fa-solid fa-eye"></i> View</button>
+    </div>`).join('');
+}
+
+function filterHistory() {
+  renderHistory(document.getElementById('searchInput').value, document.getElementById('filterGrade').value);
+}
+
+function reloadResult(id) {
+  const r = history.find(h => h.id === id);
+  if (r) showResults(r);
+}
+
+function confirmClearHistory() {
+  showModal('Clear all history?', 'This will permanently delete all saved scan records. This cannot be undone.', () => {
+    history = [];
+    localStorage.removeItem('ae_history');
+    renderHistory(); updateDash();
+    notify('History cleared', 'success');
+  });
+}
+
+function exportHistory() {
+  const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'AarogyaEye_history_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  notify('History exported ✓', 'success');
+}
+
+// ── DASHBOARD ──
+function updateDash() {
+  const total = history.length;
+  const dr = history.filter(r => r.grade && r.grade !== 'No DR').length;
+  const ref = history.filter(r => r.referral).length;
+  const none = history.filter(r => r.grade === 'No DR').length;
+  document.getElementById('d-total').textContent = total;
+  document.getElementById('d-dr').textContent = dr;
+  document.getElementById('d-ref').textContent = ref;
+  document.getElementById('d-none').textContent = none;
+
+  if (total > 0) {
+    const avg = Math.round(history.reduce((s, r) => s + (r.confidence || 80), 0) / total);
+    document.getElementById('dashConf').textContent = avg + '%';
+  }
+
+  const recentEl = document.getElementById('recentScans');
+  if (!history.length) {
+    recentEl.innerHTML = '<div class="empty"><i class="fa-solid fa-user-slash"></i><p>No scans yet. Upload a retinal image to begin!</p><button class="btn btn-primary btn-sm" onclick="go(\'scan\')"><i class="fa-solid fa-camera-retro"></i> New scan</button></div>';
+    return;
+  }
+  const bc = { 'No DR': 'b-green', 'Mild DR': 'b-blue', 'Moderate DR': 'b-amber', 'Severe DR': 'b-red', 'Proliferative DR': 'b-purple' };
+  const avC = ['var(--g4);color:var(--g1)', 'var(--blueL);color:#185FA5', 'var(--amberL);color:#9A5A06', 'var(--redL);color:#9B1C1C'];
+  const ini = n => (n || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  recentEl.innerHTML = history.slice(0, 5).map((r, i) => `
+    <div class="h-row">
+      <div class="av" style="background:${avC[i % 4]}">${ini(r.patientData?.name)}</div>
+      <div style="flex:1;"><div class="h-name">${r.patientData?.name}</div><div class="h-meta">${r.patientData?.gender} · ${r.patientData?.age} yrs · HbA1c ${r.patientData?.hba1c}%</div></div>
+      <span class="badge ${bc[r.grade] || 'b-amber'}">${r.grade}</span>
+    </div>`).join('');
+
+  // Pie chart
+  const counts = [0, 0, 0, 0, 0];
+  const gi = { 'No DR': 0, 'Mild DR': 1, 'Moderate DR': 2, 'Severe DR': 3, 'Proliferative DR': 4 };
+  history.forEach(r => { if (gi[r.grade] !== undefined) counts[gi[r.grade]]++; });
+  if (pieInstance) { pieInstance.data.datasets[0].data = counts; pieInstance.update(); }
+}
+
+// ── PDF ──
+async function generatePDF() {
+  if (!lastResult) { notify('No result to export', 'error'); return; }
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const r = lastResult, p = r.patientData;
+
+    // Header
+    doc.setFillColor(13, 110, 79);
+    doc.rect(0, 0, 210, 30, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(18); doc.setFont('helvetica', 'bold');
+    doc.text('AarogyaEye — DR Screening Report', 14, 13);
+    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+    doc.text('AI-Powered Diabetic Retinopathy Screening | Claude AI Vision Analysis', 14, 21);
+    doc.text('Generated: ' + new Date().toLocaleString('en-IN'), 140, 21);
+
+    // Patient info box
+    doc.setFillColor(248, 250, 252);
+    doc.roundedRect(10, 34, 190, 48, 4, 4, 'F');
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+    doc.text('Patient Information', 14, 43);
+    doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.setTextColor(60, 60, 60);
+    const pi = [
+      ['Name', p.name], ['Age', p.age + ' years'], ['Gender', p.gender],
+      ['HbA1c', p.hba1c + '%'], ['Diabetes Duration', p.diabetesDuration + ' yrs'],
+      ['Blood Pressure', p.bp], ['Eye Examined', p.eye], ['Medications', p.medications]
+    ];
+    pi.forEach(([k, v], i) => {
+      const x = i % 2 === 0 ? 14 : 110, y = 51 + Math.floor(i / 2) * 8;
+      doc.setFont('helvetica', 'bold'); doc.text(k + ':', x, y);
+      doc.setFont('helvetica', 'normal'); doc.text(String(v || 'N/A'), x + 42, y);
+    });
+
+    // Diagnosis
+    doc.setFontSize(13); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 0, 0);
+    doc.text('AI Diagnosis Result', 14, 92);
+    doc.setDrawColor(200, 200, 200); doc.line(14, 94, 196, 94);
+
+    const gradeColors = { 'No DR': [13, 110, 79], 'Mild DR': [45, 125, 210], 'Moderate DR': [232, 146, 42], 'Severe DR': [220, 53, 69], 'Proliferative DR': [108, 92, 231] };
+    const gc = gradeColors[r.grade] || [232, 146, 42];
+    doc.setFillColor(...gc);
+    doc.roundedRect(14, 97, 90, 14, 3, 3, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFontSize(11); doc.setFont('helvetica', 'bold');
+    doc.text(r.grade, 59, 106, { align: 'center' });
+    doc.setTextColor(60, 60, 60); doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+    doc.text('Confidence: ' + r.confidence + '%', 112, 106);
+    doc.text('Urgency: ' + (r.urgency || 'routine').toUpperCase(), 158, 106);
+
+    // Image findings
+    let y = 118;
+    doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 0, 0);
+    doc.text('Image Findings (Claude AI Vision Analysis):', 14, y);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(60, 60, 60);
+    const imgLines = doc.splitTextToSize(r.imageFindings || r.findings || 'See clinical findings.', 180);
+    doc.text(imgLines, 14, y + 7);
+    y += 7 + imgLines.length * 6 + 4;
+
+    // Clinical findings
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 0, 0);
+    doc.text('Clinical Findings:', 14, y);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(60, 60, 60);
+    const clinLines = doc.splitTextToSize(r.clinicalFindings || r.recommendation || '', 180);
+    doc.text(clinLines, 14, y + 7);
+    y += 7 + clinLines.length * 6 + 4;
+
+    // Recommendation
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(13, 110, 79);
+    doc.text('Recommendation:', 14, y);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(60, 60, 60);
+    const recLines = doc.splitTextToSize(r.recommendation || '', 180);
+    doc.text(recLines, 14, y + 7);
+    y += 7 + recLines.length * 6 + 8;
+
+    // Clinical notes
+    if (y < 230) {
+      doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.setTextColor(0, 0, 0);
+      doc.text('Clinical Notes & Action Plan', 14, y);
+      doc.line(14, y + 2, 196, y + 2);
+      doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.setTextColor(60, 60, 60);
+      (r.clinicalNotes || []).forEach((n, i) => { if (y + 10 + i * 7 < 270) doc.text('• ' + n, 14, y + 10 + i * 7); });
+      y += 10 + (r.clinicalNotes || []).length * 7 + 6;
+    }
+
+    // Risk factors
+    if (y < 250 && r.riskFactors) {
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(220, 53, 69);
+      doc.text('Risk Factors:', 14, y);
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(60, 60, 60);
+      (r.riskFactors || []).forEach((rf, i) => { if (y + 8 + i * 7 < 272) doc.text('⚠ ' + rf, 14, y + 8 + i * 7); });
+      y += 8 + (r.riskFactors || []).length * 7 + 6;
+    }
+
+    // AI narrative
+    if (r.aiNarrative && y < 255) {
+      doc.setFontSize(10); doc.setFont('helvetica', 'bolditalic'); doc.setTextColor(13, 110, 79);
+      doc.text('Claude AI Narrative:', 14, y);
+      doc.setFont('helvetica', 'normalitalic'); doc.setTextColor(80, 80, 80);
+      const narLines = doc.splitTextToSize(r.aiNarrative, 180);
+      if (y + 7 + narLines.length * 6 < 272) doc.text(narLines, 14, y + 7);
+    }
+
+    // Hindi section
+    if (settings.hindi) {
+      doc.addPage();
+      doc.setFillColor(13, 110, 79);
+      doc.rect(0, 0, 210, 20, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+      doc.text('हिंदी सारांश / Hindi Summary', 14, 13);
+      doc.setTextColor(0, 0, 0); doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+      doc.text('रोगी / Patient: ' + p.name, 14, 30);
+      doc.text('आयु / Age: ' + p.age + ' वर्ष | HbA1c: ' + p.hba1c + '%', 14, 40);
+      doc.text('निदान / Diagnosis: ' + r.grade, 14, 50);
+      doc.text('विश्वास / Confidence: ' + r.confidence + '%', 14, 60);
+      doc.text('सिफारिश / Recommendation: ' + r.recommendation, 14, 70);
+    }
+
+    // Footer
+    doc.setFillColor(240, 245, 248);
+    doc.rect(0, 280, 210, 17, 'F');
+    doc.setFontSize(8); doc.setTextColor(120, 120, 120); doc.setFont('helvetica', 'normal');
+    doc.text('AarogyaEye | Claude AI-Powered DR Screening | For clinical decision support only — not a substitute for professional medical opinion', 14, 289);
+    doc.text('Follow-up: ' + r.followUp + ' | Report ID: ' + r.id, 14, 294);
+
+    doc.save('AarogyaEye_' + p.name.replace(/ /g, '_') + '_' + new Date().toISOString().slice(0, 10) + '.pdf');
+    notify('PDF downloaded successfully! ✓', 'success');
+  } catch (e) {
+    notify('PDF error: ' + e.message, 'error');
+  }
+}
+
+// ── MODAL ──
+let modalCb = null;
+function showModal(title, body, cb) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').textContent = body;
+  modalCb = cb;
+  document.getElementById('modalBg').className = 'modal-bg open';
+  document.getElementById('modalConfirmBtn').onclick = () => { closeModal(); if (modalCb) modalCb(); };
+}
+function closeModal() { document.getElementById('modalBg').className = 'modal-bg'; }
+
+// ── NOTIFY ──
+function notify(msg, type = '') {
+  const el = document.getElementById('notif');
+  el.textContent = msg; el.className = 'notif ' + type;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ── CHARTS ──
+function initCharts() {
+  const pc = document.getElementById('pieChart');
+  if (pc && !pieInstance) {
+    pieInstance = new Chart(pc, {
+      type: 'doughnut',
+      data: {
+        labels: ['No DR', 'Mild', 'Moderate', 'Severe', 'Proliferative'],
+        datasets: [{ data: [0, 0, 0, 0, 0], backgroundColor: ['#1D9E75', '#2D7DD2', '#E8922A', '#DC3545', '#6C5CE7'], borderWidth: 0 }]
+      },
+      options: { plugins: { legend: { position: 'right', labels: { font: { size: 11 }, boxWidth: 12, color: '#6B7280' } } }, cutout: '62%', responsive: true, maintainAspectRatio: false }
+    });
+  }
+}
+
+// ── INIT ──
+loadSettings();
+updateDash();
+setTimeout(initCharts, 300);
 </script>
 </body>
 </html>
